@@ -72,8 +72,8 @@ To run on Linux or Windows (with the Runner already installed from a Mac):
 ### 1. Clone and install dependencies
 
 ```bash
-git clone https://gitlab.bytescell.net/qa/peregrine_ios.git
-cd peregrine_ios/Peregrine
+git clone https://github.com/zhoujun94511/Peregrine_ios.git
+cd Peregrine_ios/Peregrine
 pod install
 open Peregrine.xcworkspace
 ```

@@ -72,8 +72,8 @@ Peregrine 可在已连接的 iPhone 或已启动的 iOS 模拟器上自主探索
 ### 1. 克隆并安装依赖
 
 ```bash
-git clone https://gitlab.bytescell.net/qa/peregrine_ios.git
-cd peregrine_ios/Peregrine
+git clone https://github.com/zhoujun94511/Peregrine_ios.git
+cd Peregrine_ios/Peregrine
 pod install
 open Peregrine.xcworkspace
 ```
