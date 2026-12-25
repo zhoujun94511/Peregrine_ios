@@ -207,6 +207,10 @@ python3 tools/launch/server.py
 
 The launcher defaults to `http://127.0.0.1:8765/` and also listens on the local network. The terminal prints the LAN address at startup; other computers on the same network can open that address. Set `PEREGRINE_LAUNCH_HOST=127.0.0.1` to accept local connections only. Select the connected iPhone or a booted Simulator, enter the installed app's Bundle ID, set the run duration and action interval, and start the test. On first use, click **通信检查** (communication check) to confirm the Runner works on the target. A physical phone and the Simulator are both supported; differences are in the [handbook](Doc/handbook-en.md#physical-device-and-simulator).
 
+<p align="center">
+  <img src="pic/web界面.png" alt="Peregrine local launch page" width="720">
+</p>
+
 The installed-app list depends on `ideviceinstaller`. If the launcher cannot list apps in your environment, you can run from the command line and provide the Bundle ID directly.
 
 ### 4. Or run from the command line

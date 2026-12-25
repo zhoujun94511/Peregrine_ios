@@ -119,6 +119,7 @@ flowchart TD
 ├── .gitlab-ci.yml                     GitLab CI（同一套离线检查）
 ├── LICENSE                            MIT 许可证
 ├── Doc/                               使用手册、插桩接入、视觉检测与路线图文档
+├── pic/                               项目标志：logo.svg 与 README 使用的 logo-192.png；启动页截图 web界面.png
 ├── tools/
 │   ├── requirements.txt               电脑端资源采样依赖（pymobiledevice3 等）
 │   ├── crash/collect.py               真机崩溃日志收集、分组与 atos 符号化
