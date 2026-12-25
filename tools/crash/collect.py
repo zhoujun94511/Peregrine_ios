@@ -1193,7 +1193,6 @@ def main():
         shutil.rmtree(pulled, ignore_errors=True)
     crash_count = sum(1 for crash in crashes if crash["kind"] == "crash")
     jetsam_count = sum(1 for crash in crashes if crash["kind"] == "jetsam")
-    hang_count = sum(1 for crash in crashes if crash["kind"] == "hang")
     counted = []
     if isinstance(summary, dict):
         for kind in CRASH_KINDS:

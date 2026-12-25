@@ -57,7 +57,7 @@ def pick_torch_device() -> str:
     return "cpu"
 
 
-def _load_split_with_gold(dataset_root: Path, split: str) -> list[tuple[Path, Path, bool]]:
+def load_split_with_gold(dataset_root: Path, split: str) -> list[tuple[Path, Path, bool]]:
     """Return list of (image_path, label_path, is_gold) preferring labels_gold over teacher labels."""
     img_dir = dataset_root / "images" / split
     gold_dir = dataset_root / "labels_gold" / split
@@ -77,6 +77,9 @@ def _load_split_with_gold(dataset_root: Path, split: str) -> list[tuple[Path, Pa
             if lbl.exists() and lbl.read_text(encoding="utf-8").strip():
                 rows.append((p, lbl, False))
     return rows
+
+
+_load_split_with_gold = load_split_with_gold
 
 
 def _parse_yolo_labels(lbl_path: Path, width: int, height: int) -> tuple[list[list[float]], list[int]]:
@@ -111,7 +114,7 @@ def _parse_yolo_labels(lbl_path: Path, width: int, height: int) -> tuple[list[li
     return boxes, labels
 
 
-def _box_iou(a: list[float], b: list[float]) -> float:
+def box_iou(a: list[float], b: list[float]) -> float:
     ix1, iy1 = max(a[0], b[0]), max(a[1], b[1])
     ix2, iy2 = min(a[2], b[2]), min(a[3], b[3])
     iw, ih = max(0.0, ix2 - ix1), max(0.0, iy2 - iy1)
@@ -122,6 +125,9 @@ def _box_iou(a: list[float], b: list[float]) -> float:
     area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
     denom = area_a + area_b - inter
     return inter / denom if denom > 0.0 else 0.0
+
+
+_box_iou = box_iou
 
 
 def compute_metrics_summary(tp: list[int], fp: list[int], fn: list[int], min_close_p: float, min_close_r: float) -> dict:

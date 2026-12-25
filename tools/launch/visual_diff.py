@@ -40,7 +40,7 @@ def _load_activity_shots(round_dir: Path) -> dict[str, tuple[dict[str, Any], byt
                     continue
                 try:
                     entry = json.loads(raw)
-                except Exception:
+                except (json.JSONDecodeError, TypeError, ValueError, AttributeError):
                     continue
                 act = str(entry.get("activity") or "").strip()
                 if not act or act in by_act:
@@ -63,7 +63,7 @@ def _load_activity_shots(round_dir: Path) -> dict[str, tuple[dict[str, Any], byt
                         continue
                 if img_bytes:
                     by_act[act] = (entry, img_bytes)
-    except Exception:
+    except (OSError, zipfile.BadZipFile, KeyError, TypeError, ValueError, AttributeError, UnicodeError):
         return {}
     return by_act
 
@@ -98,7 +98,7 @@ def compute_visual_delta(before_bytes: bytes, after_bytes: bytes) -> tuple[float
         buf = io.BytesIO()
         overlay.save(buf, format="JPEG", quality=82)
         return pct, buf.getvalue()
-    except Exception:
+    except (OSError, ValueError, TypeError, AttributeError):
         return 0.0, b""
 
 

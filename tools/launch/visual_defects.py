@@ -55,7 +55,7 @@ def analyze_image_blankness(img_bytes: bytes) -> tuple[bool, str, float, float]:
                 return False, "", 0.0, 0.0
             crop = gray.crop((0, int(h * 0.06), w, int(h * 0.95))).resize((64, 128))
             pixels = list(crop.getdata())
-    except Exception:
+    except (OSError, ValueError, TypeError, AttributeError):
         return False, "", 0.0, 0.0
     n = len(pixels)
     if n == 0:
@@ -113,7 +113,7 @@ def scan_round_visual_defects(round_dir: Path, write_json: bool = True) -> dict[
                             continue
                         try:
                             entries.append(json.loads(raw))
-                        except Exception:
+                        except (json.JSONDecodeError, TypeError, ValueError):
                             continue
 
                 blank_streak = 0
@@ -187,7 +187,7 @@ def scan_round_visual_defects(round_dir: Path, write_json: bool = True) -> dict[
                             )
                     else:
                         blank_streak = 0
-        except Exception:
+        except (OSError, zipfile.BadZipFile, KeyError, TypeError, ValueError, AttributeError, UnicodeError):
             pass
 
     counts: dict[str, int] = {}

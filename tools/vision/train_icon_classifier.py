@@ -327,10 +327,10 @@ def main() -> int:
         else:
             draw.rounded_rectangle(bbox, radius=size // 6, fill=(fill_v, fill_v, fill_v), outline=(stroke_v, stroke_v, stroke_v), width=max(1, size // 32))
         x_pad = pad + int((size - 2 * pad) * random.uniform(0.24, 0.34))
-        w = max(2, int(size * random.uniform(0.035, 0.065)))
+        stroke_w = max(2, int(size * random.uniform(0.035, 0.065)))
         col = (stroke_v, stroke_v, stroke_v)
-        draw.line([(x_pad, x_pad), (size - x_pad, size - x_pad)], fill=col, width=w)
-        draw.line([(size - x_pad, x_pad), (x_pad, size - x_pad)], fill=col, width=w)
+        draw.line([(x_pad, x_pad), (size - x_pad, size - x_pad)], fill=col, width=stroke_w)
+        draw.line([(size - x_pad, x_pad), (x_pad, size - x_pad)], fill=col, width=stroke_w)
         return im
 
     def _load_ui_font(px: int):
@@ -342,7 +342,7 @@ def main() -> int:
             if Path(fp).exists():
                 try:
                     return ImageFont.truetype(fp, px)
-                except Exception:
+                except (OSError, ValueError, TypeError):
                     continue
         return ImageFont.load_default()
 

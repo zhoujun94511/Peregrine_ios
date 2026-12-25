@@ -664,7 +664,7 @@ def run_doctor_checks():
     try:
         team = signing_team()
         _add("signing_team", "PASS" if team else "WARN", team or "未检测到默认 Team，运行时需传 --team")
-    except Exception as exc:
+    except (OSError, RuntimeError, subprocess.TimeoutExpired, ValueError) as exc:
         _add("signing_team", "WARN", str(exc))
 
     goios_bin = shutil.which("ios")
@@ -679,7 +679,7 @@ def run_doctor_checks():
             _add("devices", "PASS", f"已连接 {len(devs)} 台：{', '.join(d['name'] for d in devs[:3])}")
         else:
             _add("devices", "WARN", "当前无已连接真机或已启动模拟器")
-    except Exception as exc:
+    except (OSError, RuntimeError, subprocess.TimeoutExpired, ValueError) as exc:
         first_line = str(exc).strip().splitlines()[0] if str(exc).strip() else type(exc).__name__
         _add("devices", "WARN", f"设备枚举异常：{first_line}")
 

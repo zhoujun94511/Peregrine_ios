@@ -120,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         try:
             data = json.loads(jf.read_text(encoding="utf-8"))
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
             continue
         info = data.get("image_info") or {}
         iw = float(info.get("width") or 0.0)
@@ -189,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
             for idx, (ip, (cx, cy, nw, nh), tag) in enumerate(items):
                 try:
                     im = Image.open(ip).convert("RGB")
-                except Exception:
+                except (OSError, ValueError, TypeError, AttributeError):
                     continue
                 W, H = im.size
                 pad = 0.015

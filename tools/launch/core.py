@@ -499,7 +499,7 @@ def spawn_output(command, environment, cwd, new_group):
             proc = subprocess.Popen(
                 command, cwd=cwd, env=environment, stdin=slave, stdout=slave, stderr=slave, start_new_session=new_group
             )
-        except Exception:
+        except (OSError, ValueError, subprocess.SubprocessError):
             os.close(master)
             os.close(slave)
             raise
@@ -1849,13 +1849,13 @@ def _collect_result_files(fetch, out, names, trace_requested, shots_folder=False
         stage = pathlib.Path(scratch)
 
         def acquire(name, limit=None, directory=False):
-            destination = stage / name
-            found = fetch(name, destination, limit, directory)
+            staged = stage / name
+            found = fetch(name, staged, limit, directory)
             if not found:
                 return False
-            if destination.is_symlink() or not (destination.is_dir() if directory else destination.is_file()):
+            if staged.is_symlink() or not (staged.is_dir() if directory else staged.is_file()):
                 raise RuntimeError("invalid result file: %s" % name)
-            if limit is not None and destination.stat().st_size > limit:
+            if limit is not None and staged.stat().st_size > limit:
                 raise RuntimeError("file size budget: %s" % name)
             copied.append(name)
             return True
@@ -1867,8 +1867,8 @@ def _collect_result_files(fetch, out, names, trace_requested, shots_folder=False
                 if required:
                     missing.append(name)
                     trace_errors.append("missing observation trace file: %s" % name)
-            except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
-                trace_errors.append("observation trace collection %s: %s" % (name, exc))
+            except (OSError, RuntimeError, subprocess.TimeoutExpired) as collect_exc:
+                trace_errors.append("observation trace collection %s: %s" % (name, collect_exc))
             return False
 
         manifest = None

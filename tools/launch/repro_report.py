@@ -566,7 +566,7 @@ def _scale_once(raw: bytes, edge: int) -> bytes | None:
             return out.getvalue()
     except ImportError:
         pass
-    except Exception:
+    except (OSError, ValueError, TypeError, AttributeError):
         return None
     sips = shutil.which("sips")
     if not sips:
@@ -821,7 +821,7 @@ def generate_repro_report(
                     "detail": f"pid={seg.get('pid', 0)}, span={seg.get('span_s', 0)}s, samples={seg.get('samples', 0)}",
                 })
                 break
-    except Exception:
+    except (OSError, ImportError, TypeError, ValueError, KeyError, AttributeError):
         memory_diagnosis = None
     net_summary = load_net_errors(round_dir)
     correlate_net_with_defects(net_summary, incidents)

@@ -56,7 +56,7 @@ def load_state(path: Path) -> dict:
     if path.exists():
         try:
             return json.loads(path.read_text(encoding="utf-8"))
-        except Exception as exc:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError) as exc:
             # Never silently discard accumulated history: keep the corrupt file for recovery.
             backup = path.with_suffix(path.suffix + f".corrupt-{int(datetime.now().timestamp())}")
             try:
@@ -104,7 +104,7 @@ def is_quality_frame(raw_bytes: bytes) -> bool:
             stddev = stat.stddev[0] if stat.stddev else 0.0
             # Reject flat monochrome / blank splash screens
             return stddev >= 10.0
-    except Exception:
+    except (OSError, ValueError, TypeError, AttributeError, ImportError):
         return False
 
 
@@ -131,7 +131,7 @@ def priority_step_indices_from_events(events_path: Path) -> set[int]:
                     priority_steps.add(max(1, action_idx))
                 elif et == "exploration_planning" and ev.get("stage") in ("external_exit_blocked", "external_exit_observed"):
                     priority_steps.add(max(1, action_idx))
-    except Exception:
+    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError):
         pass
     return priority_steps
 
@@ -163,7 +163,7 @@ def ingest_new_runs(
         try:
             for k, v in json.loads(splits_file.read_text(encoding="utf-8")).items():
                 app_splits.setdefault(str(k), str(v))
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError):
             pass
     elif (dataset_dir / "manifest.json").exists():
         try:
@@ -172,7 +172,7 @@ def ingest_new_runs(
                 g, sp = item.get("group"), item.get("split")
                 if g and sp in ("train", "val"):
                     app_splits.setdefault(str(g), str(sp))
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError):
             pass
     ingested = set(state.get("ingested_runs", []))
     seen_order: list[str] = list(state.get("seen_sha256", []))
@@ -221,7 +221,7 @@ def ingest_new_runs(
                         if row.get("event_type") == "task_start" and row.get("result"):
                             bundle_id = str(row["result"])
                             break
-            except Exception:
+            except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError):
                 bundle_id = None
         with open_shots(shots_zip) as zf:
             all_imgs = sorted(
@@ -347,7 +347,7 @@ def has_debug_caption_footer(raw_bytes: bytes) -> bool:
             footer = im.crop((0, h - 14, w, h)).convert("L")
             mean_val = ImageStat.Stat(footer).mean[0]
             return 25.0 <= mean_val <= 95.0
-    except Exception:
+    except (OSError, ValueError, TypeError, AttributeError, ImportError):
         return False
 
 
@@ -430,7 +430,7 @@ def should_halt_from_ledger(
             continue
         try:
             rec = json.loads(raw)
-        except Exception:
+        except (json.JSONDecodeError, TypeError, ValueError, AttributeError):
             continue
         val = rec.get("macro_f1")
         if isinstance(val, (int, float)):
@@ -552,7 +552,7 @@ def main() -> int:
             try:
                 import clean_dataset_noise as cdn
                 ingest_res["auto_clean"] = cdn.clean_train_labels(args.dataset, backup=True)
-            except Exception as exc:
+            except (OSError, ImportError, TypeError, ValueError, KeyError, AttributeError) as exc:
                 ingest_res["auto_clean_error"] = str(exc)
 
     if not args.dry_run:

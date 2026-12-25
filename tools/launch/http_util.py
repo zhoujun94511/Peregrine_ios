@@ -49,7 +49,7 @@ def tls_context():
     try:
         import core
         return core.system_ssl_context()
-    except Exception:
+    except (ImportError, OSError, AttributeError, ValueError, ssl.SSLError):
         return None
 
 

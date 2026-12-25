@@ -233,7 +233,7 @@ def fuse_shot_meta_rules(dataset_dir: Path, scores_map: dict[str, list[float]]) 
         return {"rule_boxes_added": 0, "rule_boxes_upgraded": 0}
     try:
         shot_meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    except Exception:
+    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
         return {"rule_boxes_added": 0, "rule_boxes_upgraded": 0}
 
     try:
@@ -267,7 +267,7 @@ def fuse_shot_meta_rules(dataset_dir: Path, scores_map: dict[str, list[float]]) 
                 try:
                     with Image.open(img_path) as im:
                         img_w, img_h = im.size
-                except Exception:
+                except (OSError, ValueError, TypeError, AttributeError):
                     pass
             rule_box = infer_rule_box_from_meta(meta, img_w, img_h)
             if rule_box is None:
@@ -291,7 +291,7 @@ def fuse_shot_meta_rules(dataset_dir: Path, scores_map: dict[str, list[float]]) 
 
             matched_idx = -1
             best_iou = 0.0
-            for idx, (cid, cx, cy, bw, bh) in enumerate(rows):
+            for idx, (_cid, cx, cy, bw, bh) in enumerate(rows):
                 iou = _xywhn_iou((r_cx, r_cy, r_bw, r_bh), (cx, cy, bw, bh))
                 if iou > best_iou:
                     best_iou = iou
@@ -791,7 +791,7 @@ def refine_button_text_with_ocr(dataset_dir: Path) -> dict:
         try:
             row = json.loads(line)
             ocr_by_path[row["path"]] = row.get("boxes", [])
-        except Exception:
+        except (json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError):
             continue
 
     upgraded: dict[str, int] = {}
@@ -916,7 +916,7 @@ def main() -> int:
     if scores_path.exists():
         try:
             existing_scores = json.loads(scores_path.read_text(encoding="utf-8"))
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
             existing_scores = {}
     existing_scores.update(scores_map)
 

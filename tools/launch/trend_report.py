@@ -135,7 +135,7 @@ def build_trends(rounds_dir: Path | None = None, limit_per_app: int = 20) -> dic
         for d in dirs:
             try:
                 row = parse_round(d)
-            except Exception:
+            except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError):
                 continue
             bid = str(row.get("bundle_id") or "")
             if not bid or bid == row.get("run_id"):

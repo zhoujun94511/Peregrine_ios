@@ -95,7 +95,7 @@ def extract_round_defects(round_dir: Path, bundle_id: str = "") -> list[dict[str
                 if sig not in seen_local:
                     seen_local.add(sig)
                     found.append({"signature": sig, "bundle_id": bid, "kind": "jetsam", "title": "Jetsam OOM"})
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError):
             pass
     elif crash_md.is_file():
         text = crash_md.read_text(encoding="utf-8", errors="ignore")
@@ -135,7 +135,7 @@ def extract_round_defects(round_dir: Path, bundle_id: str = "") -> list[dict[str
                             "kind": f"{prefix}:{kind}",
                             "title": f"{kind}: {detail[:60]}",
                         })
-            except Exception:
+            except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError):
                 pass
 
     # 3. Performance regressions: memory leak curve & sustained low-FPS hitches
@@ -149,13 +149,13 @@ def extract_round_defects(round_dir: Path, bundle_id: str = "") -> list[dict[str
                 mem_diag = rc["memory_diagnosis"]
             if isinstance(rc.get("sustained_hitches"), list):
                 hitches = [h for h in rc["sustained_hitches"] if isinstance(h, dict)]
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError):
             pass
     if mem_diag is None and (round_dir / "device" / "perf-process.jsonl").is_file():
         try:
             import memory_diagnose as _md
             mem_diag = _md.diagnose_round(round_dir)
-        except Exception:
+        except (OSError, ImportError, TypeError, ValueError, KeyError, AttributeError):
             mem_diag = None
     if mem_diag:
         for seg in mem_diag.get("segments") or []:

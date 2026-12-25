@@ -47,7 +47,7 @@ def compute_dhash(raw_bytes: bytes) -> int | None:
             for col in range(8):
                 bits = (bits << 1) | (1 if pixels[offset + col] > pixels[offset + col + 1] else 0)
         return bits
-    except Exception:
+    except (OSError, ValueError, TypeError, AttributeError):
         return None
 
 
@@ -166,7 +166,7 @@ def _read_bundle_id_for_source(zp: Path) -> str | None:
                 row = json.loads(line)
                 if row.get("event_type") == "task_start" and row.get("result"):
                     return str(row["result"])
-    except Exception:
+    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError):
         return None
     return None
 
@@ -192,7 +192,7 @@ def extract_dataset(
     if splits_file.exists():
         try:
             pinned_splits.update({str(k): str(v) for k, v in json.loads(splits_file.read_text(encoding="utf-8")).items()})
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError):
             pass
     elif (output_dir / "manifest.json").exists():
         try:
@@ -201,7 +201,7 @@ def extract_dataset(
                 g, sp = it.get("group"), it.get("split")
                 if g and sp in ("train", "val"):
                     pinned_splits.setdefault(str(g), str(sp))
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError):
             pass
     if clean:
         # Remove stale frames/labels from a previous extraction (labels_gold/ is never touched).
@@ -249,7 +249,7 @@ def extract_dataset(
                                 "activity": row.get("activity", ""),
                                 "screen_size": row.get("screen_size", []),
                             }
-                except Exception:
+                except (OSError, KeyError, TypeError, ValueError, AttributeError, json.JSONDecodeError, UnicodeError):
                     idx_map = {}
             all_imgs = sorted(
                 n for n in zf.namelist()

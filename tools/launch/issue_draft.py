@@ -43,7 +43,7 @@ def build_issue_draft(round_dir: Path, *, repro_data: dict[str, Any] | None = No
         if cases_path.is_file():
             try:
                 repro_data = json.loads(cases_path.read_text(encoding="utf-8"))
-            except Exception:
+            except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
                 repro_data = {}
         else:
             repro_data = {}
@@ -189,7 +189,7 @@ def sync_defect_to_gitlab(
             loaded = json.loads(ledger_path.read_text(encoding="utf-8"))
             if isinstance(loaded, dict):
                 state = loaded
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
             state = {}
 
     existing = state.get(sig) if sig else None

@@ -398,7 +398,7 @@ def _feishu_response_ok(raw: str) -> tuple[bool, str]:
             code = obj.get("code", obj.get("StatusCode", 0))
             if code not in (0, "0", None):
                 return False, f"feishu code={code} msg={obj.get('msg') or obj.get('StatusMessage') or ''}"
-    except Exception:
+    except (TypeError, ValueError, json.JSONDecodeError, AttributeError):
         pass
     return True, ""
 
@@ -565,7 +565,7 @@ def resolve_device_pool(udid: str | None, udids_raw: str | None, all_devices: bo
                 du = str(dev.get("udid") or "").strip()
                 if du and du not in pool:
                     pool.append(du)
-        except Exception:
+        except (OSError, RuntimeError, ImportError, ValueError, TypeError, subprocess.TimeoutExpired):
             pass
     if not pool and udid:
         pool.append(udid.strip())
@@ -585,7 +585,7 @@ def should_retry_round(round_path: Path | None) -> bool:
     try:
         st = json.loads(status_path.read_text(encoding="utf-8"))
         return str(st.get("evidence") or "") != "complete"
-    except Exception:
+    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError):
         return True
 
 
@@ -611,7 +611,7 @@ def run_suite_visual_diffs(
         if before_dir.is_dir() and after_dir.is_dir():
             try:
                 results[bid] = visual_diff.compare_rounds(before_dir, after_dir, threshold_pct=threshold_pct)
-            except Exception:
+            except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError):
                 continue
     return results
 
@@ -798,7 +798,7 @@ def main(argv: list[str] | None = None) -> int:
                 udid=dev_udid,
                 force_install=bool(args.force_install),
             )
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError, KeyError, urllib.error.URLError, subprocess.SubprocessError) as exc:
             if args.strict_fetch:
                 print(f"[build-fetch] FAILED for {bid}: {exc}", file=sys.stderr, flush=True)
                 return prepared, False
@@ -824,14 +824,14 @@ def main(argv: list[str] | None = None) -> int:
         local_runs: list[Path] = []
         while True:
             try:
-                idx, entry = task_q.get_nowait()
+                job_idx, job_entry = task_q.get_nowait()
             except queue.Empty:
                 break
             try:
-                prepared_entry, fetch_ok = _prepare_entry_build(entry, dev_udid)
+                prepared_entry, fetch_ok = _prepare_entry_build(job_entry, dev_udid)
                 if not fetch_ok:
                     with claim_lock:
-                        strict_fetch_failures.append(str(entry.get("bundle_id") or ""))
+                        strict_fetch_failures.append(str(job_entry.get("bundle_id") or ""))
                     continue
                 attempts = 1 + max_retries
                 last_round: Path | None = None
@@ -845,7 +845,7 @@ def main(argv: list[str] | None = None) -> int:
                     attempt_entry = dict(prepared_entry)
                     if attempt > 1:
                         attempt_entry.pop("ipa", None)
-                    cmd = build_cli_command(
+                    run_cmd = build_cli_command(
                         attempt_entry,
                         udid=dev_udid,
                         team=args.team,
@@ -856,8 +856,8 @@ def main(argv: list[str] | None = None) -> int:
                     )
                     tag = f" attempt {attempt}/{attempts}" if attempts > 1 else ""
                     dev_tag = f"@{dev_udid[:8]}" if dev_udid else ""
-                    print(f"[{idx}/{len(entries)}{dev_tag}{tag}] {' '.join(cmd)}", flush=True)
-                    round_stamp = _run_cli(cmd, prepared_entry)
+                    print(f"[{job_idx}/{len(entries)}{dev_tag}{tag}] {' '.join(run_cmd)}", flush=True)
+                    round_stamp = _run_cli(run_cmd, prepared_entry)
                     last_round = _claim_new_round(str(prepared_entry["bundle_id"]), round_stamp)
                     if not should_retry_round(last_round):
                         break
@@ -882,7 +882,7 @@ def main(argv: list[str] | None = None) -> int:
                                     flush=True,
                                 )
                             generate_repro_report(last_round)
-                        except Exception as exc:
+                        except (OSError, RuntimeError, ValueError, TypeError, KeyError, ImportError, AttributeError) as exc:
                             print(f"[suite] postprocess warning for {last_round.name}: {exc}", file=sys.stderr)
             finally:
                 task_q.task_done()
@@ -897,7 +897,7 @@ def main(argv: list[str] | None = None) -> int:
             for fut in concurrent.futures.as_completed(futs):
                 try:
                     produced_runs.extend(fut.result())
-                except Exception as exc:  # one broken worker must not discard the other devices' results
+                except (OSError, RuntimeError, ValueError, TypeError, KeyError, ImportError, AttributeError, subprocess.SubprocessError) as exc:  # one broken worker must not discard the other devices' results
                     print(f"[suite] worker failed: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
         produced_runs.sort(key=lambda p: p.name)
 
@@ -925,7 +925,7 @@ def main(argv: list[str] | None = None) -> int:
                             if sync_res.get("url"):
                                 item["gitlab_issue_iid"] = sync_res.get("iid")
                                 item["gitlab_issue_url"] = sync_res.get("url")
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError, KeyError, ImportError, AttributeError) as exc:
             print(f"[suite] defect ledger / gitlab sync failed: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
             defect_summary = None
     base_rows = (

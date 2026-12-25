@@ -1311,7 +1311,7 @@ def list_suite_templates(suites_dir=None):
     for p in sorted(root.glob("*.json")):
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
             continue
         apps = data.get("apps") if isinstance(data, dict) else []
         out.append({
@@ -1337,7 +1337,7 @@ def load_defect_ledger(rounds_dir=None):
                 it["app_name"] = resolve_app_name(it.get("bundle_id") or "")
         items.sort(key=lambda x: (str(x.get("last_seen") or ""), int(x.get("seen_count") or 0)), reverse=True)
         return {"total": len(items), "items": items}
-    except Exception:
+    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError, ImportError):
         return {"total": 0, "items": []}
 
 
@@ -1354,7 +1354,7 @@ def list_recent_runs(limit=30, rounds_dir=None):
     for round_dir in dirs[: max(1, min(int(limit), 200))]:
         try:
             row = parse_round(round_dir)
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, AttributeError, KeyError):
             continue
         results.append(row)
     return results
@@ -1879,7 +1879,7 @@ class BoundedHTTPServer(ThreadingHTTPServer):
             return
         try:
             super().process_request(request, client_address)
-        except Exception:
+        except (RuntimeError, OSError):
             self._request_slots.release()
             raise
 

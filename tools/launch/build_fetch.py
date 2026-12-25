@@ -164,7 +164,7 @@ def find_latest_local_build(bundle_id: str, search_dir: Path) -> BuildArtifact |
     for cand in candidates:
         try:
             meta = inspect_artifact_metadata(cand)
-        except Exception:
+        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, plistlib.InvalidFileException):
             continue
         if meta.get("bundle_id") == bundle_id:
             matched.append(meta)
@@ -252,7 +252,7 @@ def fetch_pgyer_build(
         short_ver = meta.get("short_version") or short_ver
         build_ver = meta.get("build_version") or build_ver
         target_bid = meta.get("bundle_id") or target_bid
-    except Exception:
+    except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, plistlib.InvalidFileException):
         pass
 
     return BuildArtifact(
@@ -334,7 +334,7 @@ def device_installed_version(udid: str | None, bundle_id: str) -> tuple[str, str
         for app in core.list_apps(udid):
             if app.get("bundleId") == bundle_id:
                 return str(app.get("version") or "").strip(), str(app.get("buildVersion") or app.get("build") or "").strip()
-    except Exception:
+    except (OSError, RuntimeError, ValueError, TypeError, ImportError):
         pass
     return "", ""
 

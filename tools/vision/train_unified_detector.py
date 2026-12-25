@@ -26,9 +26,9 @@ if str(_SCRIPT_DIR) not in sys.path:
 
 from taxonomy import get_classes  # noqa: E402
 from train_icon_detector import (  # noqa: E402
-    _box_iou,
-    _load_split_with_gold,
+    box_iou,
     dir_size_mb,
+    load_split_with_gold,
     pick_torch_device,
 )
 
@@ -412,7 +412,7 @@ def evaluate_coreml_unified(
             for j, (gb, gl) in enumerate(zip(gt_boxes, gt_labels)):
                 if matched[j] or gl != best_cls:
                     continue
-                iou = _box_iou(pb, gb)
+                iou = box_iou(pb, gb)
                 if iou > best_iou:
                     best_iou, best_j = iou, j
             if best_j >= 0 and best_iou >= 0.50:
@@ -577,7 +577,7 @@ def _build_rare_crop_bank(
                         bank.setdefault(lbl_1, []).append((buf.getvalue(), cw, ch, orig_cy))
                         if is_mv:
                             mv_counts[lbl_1] = mv_counts.get(lbl_1, 0) + 1
-            except Exception:
+            except (OSError, ValueError, TypeError, AttributeError):
                 continue
     return bank
 
@@ -677,17 +677,17 @@ def _ensure_resized_cache(
         if img_p not in unique_imgs:
             unique_imgs[img_p] = cache_dir / f"{img_p.stem}.jpg"
 
-    missing = [(src, dst) for src, dst in unique_imgs.items() if not dst.is_file()]
+    missing = [pair for pair in unique_imgs.items() if not pair[1].is_file()]
     if missing:
         def _convert(pair: tuple[Path, Path]) -> int:
-            src, dst = pair
+            img_src, img_dst = pair
             try:
-                tmp = dst.with_suffix(".tmp.jpg")
-                with Image.open(src).convert("RGB") as im:
+                tmp = img_dst.with_suffix(".tmp.jpg")
+                with Image.open(img_src).convert("RGB") as im:
                     if im.size != (img_w, img_h):
                         im = im.resize((img_w, img_h))
                     im.save(tmp, format="JPEG", quality=95)
-                tmp.replace(dst)
+                tmp.replace(img_dst)
                 return 1
             except OSError:
                 return 0
@@ -923,8 +923,8 @@ def main() -> int:
     import torch  # type: ignore
     from torch.utils.data import DataLoader, WeightedRandomSampler  # type: ignore
 
-    train_rows = _load_split_with_gold(args.dataset, "train")
-    val_rows = _load_split_with_gold(args.dataset, "val")
+    train_rows = load_split_with_gold(args.dataset, "train")
+    val_rows = load_split_with_gold(args.dataset, "val")
     gold_val_rows = [r for r in val_rows if r[2]]
     eval_val_rows = gold_val_rows if gold_val_rows else val_rows
     if not train_rows or not eval_val_rows:

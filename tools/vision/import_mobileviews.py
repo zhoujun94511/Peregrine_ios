@@ -201,7 +201,7 @@ def import_zip(
                     continue
             try:
                 state = json.loads(zf.read(sf).decode("utf-8", "ignore"))
-            except Exception:
+            except (OSError, KeyError, TypeError, ValueError, AttributeError, json.JSONDecodeError, UnicodeError):
                 continue
             fg = str(state.get("foreground_activity") or "")
             app = fg.split("/")[0] if "/" in fg else Path(sf).parts[0]
@@ -215,7 +215,7 @@ def import_zip(
                 with Image.open(io.BytesIO(raw_bytes)) as im_raw:
                     im = im_raw.convert("RGB")
                     iw, ih = im.size
-            except Exception:
+            except (OSError, ValueError, TypeError, AttributeError):
                 continue
             # Portrait full-screen modern mobile screens only (reject black letterbox bars)
             if ih <= iw or _has_letterbox_bars(im):

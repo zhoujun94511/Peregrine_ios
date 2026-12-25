@@ -150,6 +150,6 @@ def encode_runner_cases_env(
             prev = json.loads(existing_json)
             if isinstance(prev, list):
                 cases.extend(prev)
-        except Exception:
+        except (TypeError, ValueError, json.JSONDecodeError):
             pass
     return json.dumps(cases, ensure_ascii=False, separators=(",", ":"))

@@ -123,7 +123,7 @@ def _downscale_jpeg(img_bytes: bytes, max_edge: int = 768) -> tuple[bytes, str]:
             buf = io.BytesIO()
             im.save(buf, format="JPEG", quality=78, optimize=True)
             return buf.getvalue(), "image/jpeg"
-    except Exception:
+    except (OSError, ValueError, TypeError, AttributeError):
         return img_bytes, "image/jpeg"
 
 
@@ -146,7 +146,7 @@ def sample_round_frames(round_dir: Path, max_frames: int = 12) -> list[dict[str,
                     for it in items:
                         if isinstance(it, dict) and it.get("file"):
                             meta_by_file[str(it["file"])] = it
-                except Exception:
+                except (OSError, KeyError, TypeError, ValueError, AttributeError, json.JSONDecodeError, UnicodeError):
                     pass
                 break
 
@@ -344,7 +344,7 @@ def audit_round_with_vlm(
     for fr in frames:
         try:
             findings = query_vlm_for_frame(fr, cfg, timeout=timeout)
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError, KeyError, AttributeError, urllib.error.URLError, TimeoutError) as exc:
             errors.append(f"{fr['file']}: {exc}")
             continue
         for f in findings:
