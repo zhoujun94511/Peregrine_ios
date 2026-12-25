@@ -132,8 +132,9 @@ def system_ssl_context():
                  "/System/Library/Keychains/SystemRootCertificates.keychain"],
                 capture_output=True, text=True, timeout=20,
             )
-            if proc.returncode == 0 and "BEGIN CERTIFICATE" in proc.stdout:
-                ctx.load_verify_locations(cadata=proc.stdout)
+            out_text = proc.stdout.decode("utf-8", errors="ignore") if isinstance(proc.stdout, (bytes, bytearray)) else (proc.stdout or "")
+            if proc.returncode == 0 and "BEGIN CERTIFICATE" in out_text:
+                ctx.load_verify_locations(cadata=out_text)
         except (OSError, subprocess.SubprocessError, ssl.SSLError, ValueError):
             pass
     _SYSTEM_SSL_CONTEXT = ctx
