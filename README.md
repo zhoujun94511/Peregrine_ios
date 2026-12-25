@@ -77,23 +77,9 @@
 
 ## 工作方式
 
-```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 130}} }%%
-flowchart TD
-    A["Mac 主机 / 夜间哨兵<br/>可选：自动拉包 & 注入 pre_steps"] --> B["启动 XCTest Runner"]
-    B --> C["获取界面<br/>AX 快照 / 截图 / 插桩树"]
-    C --> D["端侧理解<br/>Vision OCR + CoreML 15 类检测"]
-    D --> E["状态图策略<br/>挑选未探控件 & 安全门禁过滤"]
-    E --> F["执行点击 / 输入 / 滑动 / 拖拽"]
-    F --> G{"弹窗 / 广告 / 付费墙<br/>外跳 / 画布停滞？"}
-    G -- 是 --> H["执行对应门禁与恢复流程"]
-    G -- 否 --> I["记录事件 / 截图 / 主机性能采样"]
-    H --> I
-    I --> J{"到达设定时长？"}
-    J -- 否 --> C
-    J -- 是 --> K["拉取结果 & 崩溃符号化<br/>内存曲线 / 视觉缺陷 / 可选 VLM 质检"]
-    K --> L["复现报告 HTML / 缺陷台账自动消单<br/>跨版本趋势 / 飞书卡片 & GitLab 同步"]
-```
+<p align="center">
+  <img src="pic/ios-overnight-flow-zh.webp" alt="iOS 夜间自动化探索流程" width="960">
+</p>
 
 ---
 
@@ -119,7 +105,7 @@ flowchart TD
 ├── .gitlab-ci.yml                     GitLab CI（同一套离线检查）
 ├── LICENSE                            MIT 许可证
 ├── Doc/                               使用手册、插桩接入、视觉检测与路线图文档
-├── pic/                               项目标志：logo.svg 与 README 使用的 logo-192.png；启动页截图 web界面.png
+├── pic/                               项目标志、工作方式流程图与启动页截图（README 引用 webp）
 ├── tools/
 │   ├── requirements.txt               电脑端资源采样依赖（pymobiledevice3 等）
 │   ├── crash/collect.py               真机崩溃日志收集、分组与 atos 符号化
@@ -206,7 +192,7 @@ python3 tools/launch/server.py
 默认监听 `http://127.0.0.1:8765/` 及局域网（仅本机访问可设 `PEREGRINE_LAUNCH_HOST=127.0.0.1`），支持真机/模拟器管理、启动/终止/登录放行、实时日志流、历史报告筛选、缺陷台账、趋势看板和视觉 Gold 标注。
 
 <p align="center">
-  <img src="pic/web界面.png" alt="Peregrine 本地启动页" width="720">
+  <img src="pic/web界面.webp" alt="Peregrine 本地启动页" width="720">
 </p>
 
 ### 4. 命令行单轮运行
