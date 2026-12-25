@@ -1,0 +1,39 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		A001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BenchOracle.swift; sourceTree = "<group>"; };
+		A003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitBenchViewController.swift; sourceTree = "<group>"; };
+		A004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUIBenchView.swift; sourceTree = "<group>"; };
+		A005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewBenchViewController.swift; sourceTree = "<group>"; };
+		A006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCanvasBenchViewController.swift; sourceTree = "<group>"; };
+		A007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DynamicFeedBenchViewController.swift; sourceTree = "<group>"; };
+		A008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModalFormBenchViewController.swift; sourceTree = "<group>"; };
+		A009 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A010 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PeregrineBenchApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B001 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B002 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C001, C002, C003, C004, C005, C006, C007, C008); runOnlyForDeploymentPostprocessing = 0; };
+		B003 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		C001 = {isa = PBXBuildFile; fileRef = A001; };
+		C002 = {isa = PBXBuildFile; fileRef = A002; };
+		C003 = {isa = PBXBuildFile; fileRef = A003; };
+		C004 = {isa = PBXBuildFile; fileRef = A004; };
+		C005 = {isa = PBXBuildFile; fileRef = A005; };
+		C006 = {isa = PBXBuildFile; fileRef = A006; };
+		C007 = {isa = PBXBuildFile; fileRef = A007; };
+		C008 = {isa = PBXBuildFile; fileRef = A008; };
+		D001 = {isa = PBXGroup; children = (A001, A002, A003, A004, A005, A006, A007, A008); path = Sources; sourceTree = "<group>"; };
+		D002 = {isa = PBXGroup; children = (A010,); name = Products; sourceTree = "<group>"; };
+		D000 = {isa = PBXGroup; children = (D001, A009, D002); sourceTree = "<group>"; };
+		E001 = {isa = PBXNativeTarget; buildConfigurationList = F002; buildPhases = (B002, B001, B003); buildRules = (); dependencies = (); name = PeregrineBenchApp; productName = PeregrineBenchApp; productReference = A010; productType = "com.apple.product-type.application"; };
+		G001 = {isa = PBXProject; attributes = {LastUpgradeCheck = 1600; }; buildConfigurationList = F001; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = D000; productRefGroup = D002; projectDirPath = ""; projectRoot = ""; targets = (E001,); };
+		F001 = {isa = XCConfigurationList; buildConfigurations = (H001,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		F002 = {isa = XCConfigurationList; buildConfigurations = (H002,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		H001 = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Debug; };
+		H002 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 15.0; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = com.eternalengine.PeregrineBenchApp; PRODUCT_NAME = PeregrineBenchApp; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+	};
+	rootObject = G001;
+}

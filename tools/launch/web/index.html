@@ -4,21 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Peregrine</title>
-  <link rel="icon" type="image/svg+xml" href="/pic/favicon.svg">
-  <link rel="icon" type="image/png" sizes="32x32" href="/pic/favicon-32.png">
-  <link rel="apple-touch-icon" href="/pic/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/launch.css">
 </head>
 <body>
   <header class="top">
     <div class="brand">
-      <img class="mark" src="/pic/favicon.svg" alt="">
+      <img class="mark" src="/favicon.svg" alt="">
       <div>
         <strong>Peregrine</strong>
         <span class="sub">本地启动</span>
       </div>
     </div>
-    <p class="live" id="device-meta">未连接设备</p>
+    <nav class="top-nav" aria-label="全局视图">
+      <p class="live" id="device-meta">未连接设备</p>
+      <button id="toggle-runs" type="button" title="查看最近已完成的轮次指标、崩溃与性能报告">历史报告</button>
+      <button id="show-defects" type="button" title="查看跨轮缺陷台账与内置套件模板">台账/套件</button>
+      <button id="open-trends" type="button" title="在新标签页查看跨版本内存、耗时与换屏率趋势看板">趋势看板</button>
+    </nav>
   </header>
 
   <div class="workspace">
@@ -30,7 +35,8 @@
         <span class="field-error" id="device-error"></span>
       </label>
       <label class="field">
-        <span class="name">Bundle ID</span>
+        <span class="name">应用（Bundle ID）</span>
+        <input id="bundle-filter" class="bundle-filter" type="search" placeholder="快速过滤应用名或 Bundle ID" autocomplete="off">
         <span class="bundle-line">
           <select id="bundle" aria-describedby="bundle-error"></select>
           <button id="refresh" type="button">刷新</button>
@@ -47,32 +53,15 @@
           <span class="field-error" id="duration-error"></span>
         </label>
         <label class="field">
-          <span class="name">节流</span>
-          <span class="with-unit">
-            <input id="throttle" type="number" min="1" max="60000" step="1" inputmode="numeric" autocomplete="off" value="300" aria-describedby="throttle-error">
-            <span class="unit">ms</span>
-          </span>
-          <span class="field-error" id="throttle-error"></span>
+          <span class="name">步骤截图</span>
+          <select id="shots" aria-describedby="shots-error" title="截图上标出候选块和点击目标，随结果一起导出，用于排查问题">
+            <option value="off">不保存</option>
+            <option value="change">画面变化时保存</option>
+            <option value="all">每步都保存</option>
+          </select>
+          <span class="field-error" id="shots-error"></span>
         </label>
       </div>
-      <label class="field">
-        <span class="name">数据端口</span>
-        <span class="with-unit">
-          <input id="dataport" type="number" min="0" max="65535" step="1" inputmode="numeric" autocomplete="off" placeholder="留空不用 stub" aria-describedby="dataport-error dataport-note">
-          <button id="stub-check" type="button" title="在手机上启动被测应用，确认它接入了插桩并在这个端口应答">检测</button>
-        </span>
-        <span class="field-error" id="dataport-error"></span>
-        <span class="field-note" id="dataport-note"></span>
-      </label>
-      <label class="field">
-        <span class="name">步骤截图</span>
-        <select id="shots" aria-describedby="shots-error" title="截图上标出候选块和点击目标，随结果一起导出，用于排查问题">
-          <option value="off">不保存</option>
-          <option value="change">画面变化时保存</option>
-          <option value="all">每步都保存</option>
-        </select>
-        <span class="field-error" id="shots-error"></span>
-      </label>
       <label class="field">
         <span class="name">资源采样</span>
         <select id="perf" title="电脑端每秒采一次被测应用的内存、CPU、线程数、磁盘读写、文件与端口数、唤醒次数和屏幕帧率，并记录前后台切换；插桩模式下另外每步向插桩读一次内存、CPU、主线程卡顿、内存警告和设备温度。结果和采样报告随设备结果一起导出">
@@ -84,20 +73,70 @@
         <button id="start" type="submit">开始</button>
         <button id="stop" type="button" disabled>终止</button>
       </div>
-      <div class="actions">
-        <button id="check" type="button" title="运行 testPingNetwork：本机回环、命令端口；填了数据端口时再检查插桩">通信检查</button>
-      </div>
+
+      <details class="advanced-box">
+        <summary>高级设置与诊断（节流 / 插桩 / 通信检查）</summary>
+        <div class="advanced-body">
+          <label class="field">
+            <span class="name">节流</span>
+            <span class="with-unit">
+              <input id="throttle" type="number" min="1" max="60000" step="1" inputmode="numeric" autocomplete="off" value="300" aria-describedby="throttle-error">
+              <span class="unit">ms</span>
+            </span>
+            <span class="field-error" id="throttle-error"></span>
+          </label>
+          <label class="field">
+            <span class="name">数据端口</span>
+            <span class="with-unit">
+              <input id="dataport" type="number" min="0" max="65535" step="1" inputmode="numeric" autocomplete="off" placeholder="留空不用 stub" aria-describedby="dataport-error dataport-note">
+              <button id="stub-check" type="button" title="在手机上启动被测应用，确认它接入了插桩并在这个端口应答">检测</button>
+            </span>
+            <span class="field-error" id="dataport-error"></span>
+            <span class="field-note" id="dataport-note"></span>
+          </label>
+          <div class="actions">
+            <button id="check" type="button" title="运行 testPingNetwork：本机回环、命令端口；填了数据端口时再检查插桩">通信检查</button>
+          </div>
+        </div>
+      </details>
+
       <p class="hint">终止只停这一轮。关掉页面不会停。通信检查只用所选目标。已启动的模拟器只跑探索逻辑：电脑端不采帧率、不拉系统崩溃日志，插桩由 Runner 自行探测。</p>
     </form>
 
     <section class="console" aria-label="运行输出">
       <div class="status-row idle" id="status-row">
         <span class="dot" aria-hidden="true"></span>
-        <p id="status">等待开始</p>
+        <p id="status" aria-live="polite">等待开始</p>
         <div class="log-actions">
+          <button id="resume-login" type="button" title="当使用 --pause-for-login 等待人工登录时，点击立即放行进入探索">已登录放行</button>
           <button id="copy-log" type="button" disabled>复制</button>
           <button id="export-log" type="button" disabled title="只下载控制台日志">导出日志</button>
           <button id="export-run" type="button" disabled title="日志、xcresult、崩溃报告和设备上的结果文件打成一个 zip">打包导出</button>
+        </div>
+      </div>
+      <div class="runs-pane" id="runs-pane" hidden>
+        <div class="runs-head">
+          <div class="runs-title-group">
+            <strong>最近轮次报告</strong>
+            <input id="runs-search" class="runs-search" type="search" placeholder="筛选应用名 / Bundle ID / 轮次" autocomplete="off">
+            <div class="verdict-filters" role="group" aria-label="按结论筛选">
+              <button type="button" class="verdict-filter active" data-verdict="ALL">全部</button>
+              <button type="button" class="verdict-filter" data-verdict="FAIL">FAIL</button>
+              <button type="button" class="verdict-filter" data-verdict="WARN">WARN</button>
+              <button type="button" class="verdict-filter" data-verdict="PASS">PASS</button>
+            </div>
+          </div>
+          <span class="runs-head-actions">
+            <button id="run-suite-btn" type="button" title="选择内置回归套件模板并一键在后台启动">跑套件</button>
+            <button id="open-diff" type="button" disabled title="将当前选中轮次与历史基线轮次进行同页面 UI 视觉回归对比">视觉对比</button>
+            <button id="open-repro" type="button" disabled title="在新标签页打开当前选中轮次的可视化截图时间轴与复现报告">可视化复现报告</button>
+            <button id="refresh-runs" type="button">刷新</button>
+            <button id="close-runs" type="button" title="收起历史面板 (ESC)">收起</button>
+          </span>
+        </div>
+        <div class="runs-body">
+          <ul class="runs-list" id="runs-list"></ul>
+          <pre class="run-detail" id="run-detail">点击左侧轮次查看性能与崩溃摘要</pre>
         </div>
       </div>
       <div class="log-pane">
@@ -106,6 +145,32 @@
       </div>
     </section>
   </div>
+
+  <dialog id="suite-dialog" class="pg-dialog" aria-labelledby="suite-dialog-title">
+    <form method="dialog" class="dialog-form">
+      <h3 id="suite-dialog-title">选择回归套件</h3>
+      <p class="muted">将使用所有已连接设备并行执行（自动重试 1 次）。</p>
+      <select id="suite-select"></select>
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" data-close-dialog="suite-dialog">取消</button>
+        <button type="submit" id="suite-confirm" class="btn-primary">开始运行</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="diff-dialog" class="pg-dialog" aria-labelledby="diff-dialog-title">
+    <form method="dialog" class="dialog-form">
+      <h3 id="diff-dialog-title">选择视觉对比基线</h3>
+      <p class="muted" id="diff-dialog-desc">将当前选中轮次与下方历史基线进行同页面截图对比。</p>
+      <select id="diff-select"></select>
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" data-close-dialog="diff-dialog">取消</button>
+        <button type="submit" id="diff-confirm" class="btn-primary">打开对比</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="/launch.js"></script>
+  <script src="/panels.js"></script>
 </body>
 </html>

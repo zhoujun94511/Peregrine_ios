@@ -21,6 +21,7 @@
     {
         XCTMutableIssue *noted = [issue mutableCopy];
         noted.severity = XCTIssueSeverityWarning;
+        noted.attachments = @[];
         NSLog(@"element query skipped %@", issue.compactDescription ?: @"");
         [super recordIssue:noted];
         return;

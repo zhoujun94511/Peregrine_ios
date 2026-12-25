@@ -24,15 +24,28 @@ static const NSTimeInterval PGSceneCallbackTimeout = 5;
 
 - (void)enteredScheme:(NSString *)scheme allow:(NSArray *)allow block:(NSArray *)block
 {
-    if(self.inside)
+    NSString *normalized = scheme ?: @"";
+    NSString *previousToExit = nil;
+    @synchronized(self)
     {
-        return;
+        if(self.inside)
+        {
+            if([self.scheme isEqualToString:normalized])
+            {
+                return;
+            }
+            previousToExit = self.scheme ?: @"";
+        }
+        self.inside = YES;
+        self.scheme = normalized;
     }
-    self.inside = YES;
-    self.scheme = scheme ?: @"";
+    if(previousToExit != nil)
+    {
+        [self post:@{@"event": @"exit", @"scheme": previousToExit}];
+    }
     [self post:@{
         @"event": @"enter",
-        @"scheme": scheme ?: @"",
+        @"scheme": normalized,
         @"allow": allow ?: @[],
         @"block": block ?: @[]
     }];
@@ -40,17 +53,25 @@ static const NSTimeInterval PGSceneCallbackTimeout = 5;
 
 - (void)exitedScheme:(NSString *)scheme
 {
-    if(!self.inside)
+    @synchronized(self)
     {
-        return;
+        if(!self.inside)
+        {
+            return;
+        }
+        self.inside = NO;
     }
-    self.inside = NO;
     [self post:@{@"event": @"exit", @"scheme": scheme ?: @""}];
 }
 
 - (void)finishWithin:(NSTimeInterval)seconds
 {
-    [self exitedScheme:self.scheme];
+    NSString *activeScheme = nil;
+    @synchronized(self)
+    {
+        activeScheme = self.scheme;
+    }
+    [self exitedScheme:activeScheme];
     dispatch_semaphore_t drained = dispatch_semaphore_create(0);
     dispatch_async(self.queue, ^{
         dispatch_semaphore_signal(drained);
@@ -72,10 +93,14 @@ static const NSTimeInterval PGSceneCallbackTimeout = 5;
     request.HTTPBody = [NSJSONSerialization dataWithJSONObject:body options:0 error:nil];
     dispatch_async(self.queue, ^{
         dispatch_semaphore_t done = dispatch_semaphore_create(0);
-        [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSURLSessionDataTask *task = [[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
             dispatch_semaphore_signal(done);
-        }] resume];
-        dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, (int64_t)((PGSceneCallbackTimeout + 1) * NSEC_PER_SEC)));
+        }];
+        [task resume];
+        if(dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, (int64_t)((PGSceneCallbackTimeout + 1) * NSEC_PER_SEC))) != 0)
+        {
+            [task cancel];
+        }
     });
 }
 

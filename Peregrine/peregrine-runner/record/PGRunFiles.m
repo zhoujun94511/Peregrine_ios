@@ -8,7 +8,12 @@ static NSString * const PGPreviousFolder = @"peregrine-previous";
 {
     NSString *root = directory.length > 0 ? directory : NSTemporaryDirectory();
     NSFileManager *manager = [NSFileManager defaultManager];
-    NSArray<NSString *> *names = @[@"peregrine-events.jsonl", @"peregrine-coverage.txt", @"peregrine-applet.txt", @"peregrine-shots.zip", @"peregrine-shots"];
+    NSArray<NSString *> *names = @[@"peregrine-events.jsonl", @"peregrine-observations.jsonl",
+        @"peregrine-observations.manifest.json", @"peregrine-observations-0002.jsonl",
+        @"peregrine-observations-0003.jsonl", @"peregrine-observations-0004.jsonl",
+        @"peregrine-observations-0005.jsonl", @"peregrine-observations-0006.jsonl",
+        @"peregrine-observations-0007.jsonl", @"peregrine-observations-0008.jsonl",
+        @"peregrine-coverage.txt", @"peregrine-applet.txt", @"peregrine-shots.zip", @"peregrine-shots"];
     NSMutableArray<NSString *> *found = [NSMutableArray array];
     for(NSString *name in names)
     {
@@ -22,9 +27,17 @@ static NSString * const PGPreviousFolder = @"peregrine-previous";
         return;
     }
     NSString *previous = [root stringByAppendingPathComponent:PGPreviousFolder];
-    [manager removeItemAtPath:previous error:nil];
     NSError *error = nil;
-    BOOL keep = [manager createDirectoryAtPath:previous withIntermediateDirectories:YES attributes:nil error:&error];
+    // Only retire our named outputs. Unrecognized files in the previous folder
+    // belong to their owner and must survive run rotation.
+    NSDictionary *attributes = [manager attributesOfItemAtPath:previous error:nil];
+    BOOL keep = !attributes || [attributes[NSFileType] isEqualToString:NSFileTypeDirectory];
+    if(keep)
+    {
+        for(NSString *name in names)
+            [manager removeItemAtPath:[previous stringByAppendingPathComponent:name] error:nil];
+        keep = [manager createDirectoryAtPath:previous withIntermediateDirectories:YES attributes:nil error:&error];
+    }
     NSInteger kept = 0;
     for(NSString *name in found)
     {

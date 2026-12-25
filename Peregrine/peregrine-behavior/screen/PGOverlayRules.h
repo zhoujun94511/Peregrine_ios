@@ -1,4 +1,7 @@
 #import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
+
+@class PGElementNode;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -13,10 +16,11 @@ typedef NS_ENUM(NSInteger, PGOverlayKind) {
 //
 // Paywall: largest node covers >= 70% of the screen, at most 12 clickable nodes, and either two
 // nodes with subscription words, or one such node plus a price.
-// Ad: no subscription word, and either an explicit dismiss phrase (close ad / skip ad / 关闭广告 /
+// Ad: an explicit dismiss phrase (close ad / skip ad / 关闭广告 /
 // 跳过广告, including Close Advertisement) with at most 16 clickable nodes, or that same limit when
-// an ad word and a separate close / skip control are both on screen, or a largest node covering
-// >= 15% with at most 8 clickable nodes plus a countdown. A countdown is a skip word plus a
+// an ad word and a separate close / skip control are both on screen. This explicit evidence
+// takes priority even when an ad promotes a subscription. Without subscription words, a largest
+// node covering >= 15% with at most 8 clickable nodes plus a countdown also qualifies. A countdown is a skip word plus a
 // number, or a number with a seconds unit. A bare number, or two weaker words with no close
 // control, does not classify the page.
 // A badge such as 广告 alone does not classify the page. Give-up copy and continue-watching
@@ -30,6 +34,20 @@ typedef NS_ENUM(NSInteger, PGOverlayKind) {
                     clickable:(NSInteger)clickable
                   largestArea:(double)largestArea;
 
+// Strictly additive to every positive of the text-only API above. Semantic trees
+// often omit full-window containers; additional offer evidence consists of:
+// concise subscription/trial copy plus price and a purchase/restore/continue control
+// (or only close controls); generic continuation also needs separate pricing copy,
+// or a trial purchase control together with restore-purchase evidence when unpriced.
+// actionTexts must come from visible controls, excluding text-entry values.
+// The legacy price+membership gate fallback remains independently protected too.
++ (PGOverlayKind)kindForTexts:(NSArray<NSString *> *)texts
+                 actionTexts:(NSArray<NSString *> *)actionTexts
+                   clickable:(NSInteger)clickable
+                 largestArea:(double)largestArea;
++ (BOOL)textsDescribeSubscriptionOffer:(NSArray<NSString *> *)texts
+                         actionTexts:(NSArray<NSString *> *)actionTexts;
+
 + (BOOL)textsConfirmExit:(NSArray<NSString *> *)texts;
 
 + (BOOL)text:(NSString *)text hasAny:(NSArray<NSString *> *)words;
@@ -41,6 +59,7 @@ typedef NS_ENUM(NSInteger, PGOverlayKind) {
 + (BOOL)textHasPrice:(NSString *)text;
 // Subscription wording, plus vip / 会员 / premium. Used for a full-page membership screen.
 + (BOOL)textIsMembership:(NSString *)text;
++ (BOOL)textIsMembershipEntry:(NSString *)text;
 // Subscribe, buy, and trial labels in common languages. Continue and 继续 are not included.
 + (BOOL)textIsPurchase:(NSString *)text;
 // Share, 分享, compartir, and the same word in other common languages. Send is not included.
@@ -48,11 +67,37 @@ typedef NS_ENUM(NSInteger, PGOverlayKind) {
 // Short give-up label such as 放弃奖励. Used to choose the exit control, not to classify a fresh page.
 + (BOOL)textIsGiveUp:(NSString *)text;
 // Exact close / skip token, including cerrar, fechar, fermer and the same set in other common languages.
+// A content skip link such as "Skip to main content" is not a short close.
 + (BOOL)textIsShortClose:(NSString *)text;
+// Whole-label document jump, such as "Skip to main content". A bare Skip is not one.
++ (BOOL)textIsContentSkipLink:(NSString *)text;
+// Whole-label carousel control, such as "Previous Slide". A bare Back or Previous is not one.
++ (BOOL)textIsSlideChrome:(NSString *)text;
+// Close and form-exit selection ignores content skip links and slide chrome.
++ (BOOL)textBlocksExitSelection:(NSString *)text;
+// A visible content-skip link or web view container is a document, not a task form.
++ (BOOL)nodesDescribeContentDocument:(NSArray<PGElementNode *> *)nodes;
+// Whole localized close/skip label, without matching words inside copy.
++ (BOOL)textIsShortCloseAction:(NSString *)text;
+// Exact localized Cancel only; excludes close/skip/continue and longer commands.
++ (BOOL)textIsCancel:(NSString *)text;
+// Exact localized submission intent; generic Continue/Done/Search is insufficient.
+// This is classification evidence only, never permission to submit a task.
++ (BOOL)textIsFormSubmission:(NSString *)text;
+// Explicit answer/question/word-bank intent prevents selection exemptions.
++ (BOOL)textIsTaskPrompt:(NSString *)text;
+// Localized return labels, separate from purchase/continue and submit wording.
++ (BOOL)textIsBack:(NSString *)text;
+// Whole action label only; textIsBack remains the broader classification API.
++ (BOOL)textIsBackAction:(NSString *)text;
 // A wide close bar whose text asks to close, so the tap can move to one end.
 + (BOOL)textClosesWideBar:(NSString *)text;
 + (BOOL)textIsInstall:(NSString *)text;
 + (BOOL)textIsDestructive:(NSString *)text;
+// Geometric fallback for an unlabeled top-left navigation back button/icon
+// (top <= 120pt, left <= 64pt, 16..64pt) when text-based back lookup fails.
++ (nullable PGElementNode *)topLeftBackControlInNodes:(NSArray<PGElementNode *> *)nodes
+                                           screenSize:(CGSize)screenSize;
 
 @end
 

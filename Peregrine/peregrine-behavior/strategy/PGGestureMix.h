@@ -9,6 +9,8 @@ NS_ASSUME_NONNULL_BEGIN
 // A key that is missing keeps its default; all zero keeps every model step a tap.
 @interface PGGestureMix : NSObject
 @property (nonatomic, copy, readonly) NSDictionary<NSString *, NSNumber *> *ratios;
+// Optional deterministic PRNG seed (SplitMix64); 0 uses arc4random_uniform.
+@property (nonatomic, assign) uint64_t randomSeed;
 + (NSDictionary<NSString *, NSNumber *> *)defaultRatios;
 - (instancetype)initWithRatios:(nullable NSDictionary *)ratios;
 // One of SWIPE, PINCH, LONG_PRESS, DOUBLE_TAP, DRAG or CLICK.

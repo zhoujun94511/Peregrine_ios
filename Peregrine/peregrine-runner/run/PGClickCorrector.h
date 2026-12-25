@@ -3,6 +3,7 @@
 #import "PGStepScreen.h"
 
 NS_ASSUME_NONNULL_BEGIN
+@class PGEventLog;
 
 // Result of correcting one screenshot click with a public snapshot.
 @interface PGClickCorrection : NSObject
@@ -14,12 +15,16 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) BOOL inspected;
 @property (nonatomic, assign) BOOL slow;
 @property (nonatomic, assign) BOOL corrected;
+// Snapshot acquisition failed; separate from the slow/cooldown control flag.
+@property (nonatomic, copy, nullable) NSString *failure;
 @end
 
 // Asks for a snapshot only when a click has no name or is a thin strip.
 @interface PGClickCorrector : NSObject
 - (BOOL)allowsCorrectionForOperate:(PGOperate *)operate modelClick:(BOOL)modelClick usePoints:(BOOL)usePoints correctionDone:(BOOL)correctionDone;
 - (PGClickCorrection *)correctOperate:(PGOperate *)operate application:(XCUIApplication *)application screen:(PGStepScreen *)screen pixelNodes:(nullable NSArray<PGElementNode *> *)pixelNodes pixelSize:(CGSize)pixelSize;
+// Preparation is measured separately from action execution; it can reject a click.
+- (PGClickCorrection *)traceCorrectOperate:(PGOperate *)operate application:(XCUIApplication *)application screen:(PGStepScreen *)screen pixelNodes:(nullable NSArray<PGElementNode *> *)pixelNodes pixelSize:(CGSize)pixelSize log:(PGEventLog *)log;
 @end
 
 NS_ASSUME_NONNULL_END

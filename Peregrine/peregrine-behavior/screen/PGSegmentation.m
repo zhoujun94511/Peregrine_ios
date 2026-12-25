@@ -1,4 +1,5 @@
 #import "PGSegmentation.h"
+#import "PGVisibilityEvidence.h"
 
 static const NSInteger PGDialogEdgeInkPercent = 6;
 // Screen width over this is the widest blank run kept inside a segment: about 6 pt on a phone.
@@ -59,6 +60,7 @@ static const int PGImageNeighbourJump = 40;
         node.type = segment.type;
         node.rect = segment.rect;
         node.visible = YES;
+        node.visibility=[PGVisibilityEvidence evidenceFromFields:@{@"version":@1,@"basis":@"pixels",@"state":@"unknown"}];
         // A container over half the screen is the page background or a full-width photo.
         BOOL backdrop = [segment.type hasSuffix:@"-container"] && segment.rect.width * segment.rect.height * 2 > width * height;
         node.clickable = !backdrop;

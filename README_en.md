@@ -11,7 +11,6 @@
 [![Objective-C](https://img.shields.io/badge/Objective--C-XCTest-438EFF.svg)](https://developer.apple.com/documentation/xctest)
 [![Python](https://img.shields.io/badge/Python-3-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![CocoaPods](https://img.shields.io/badge/CocoaPods-1.17-EE3322.svg?logo=cocoapods&logoColor=white)](https://cocoapods.org/)
-[![GCDWebServer](https://img.shields.io/badge/GCDWebServer-3.5-555555.svg?logo=github&logoColor=white)](https://github.com/swisspol/GCDWebServer)
 [![go-ios](https://img.shields.io/badge/go--ios-1.3.2-00ADD8.svg?logo=go&logoColor=white)](https://github.com/danielpaulus/go-ios/releases/tag/v1.3.2)
 [![pymobiledevice3](https://img.shields.io/badge/pymobiledevice3-11.42.0-2E8B57.svg)](https://github.com/doronz88/pymobiledevice3)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -68,7 +67,7 @@ Peregrine counts suspected crashes and action timeouts in each run and records t
 
 | Capability               | Description                                                                                                                                                   |
 |--------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| iOS UI exploration       | Tap, type, long-press, swipe, navigate back, and restart the app. Supported on a physical phone and on the Simulator                     |
+| iOS UI exploration       | Tap, type, long-press, swipe, navigate back, and restart the app. Supported on a physical phone and on the Simulator                                          |
 | UI observation           | `screenshot`, `snapshot`, and `combined` modes                                                                                                                |
 | State-guided exploration | Select actions using interface states and historical transitions                                                                                              |
 | Recovery flows           | Handle common alerts, external screens, overlays, foreground loss, and stalled screens                                                                        |
@@ -78,25 +77,27 @@ Peregrine counts suspected crashes and action timeouts in each run and records t
 | Crash report             | Count crashes and timeouts; on a physical phone, collect device crash logs and group them by type and call stack; on a Simulator, keep only the Runner counts |
 | Step screenshots         | Optional. Save per-step screenshots marked with candidate boxes and the action target, bundled and pulled back after the run                                  |
 | Resource sampling        | Optional. Sample the app's memory, CPU, frame rate, and related resource data, and write a report aligned with the action steps                               |
-| Local launch page        | View connected iPhones and booted Simulators, installed apps, start or stop runs, and view logs                                                               |
+| On-device vision         | Bundled unified V2 CoreML detector (`PGVisualIconDetector.mlmodelc`, 5.9 MB INT8, 15 UI/overlay/safety classes, self-describing per-class thresholds)          |
+| Visual defects & repro   | Blank/black/loading/error detection, Before/After UI diff (`cli.py diff`), optional `--net-watch` redacted HTTP anomaly correlation, `--dsym` crash symbolication, `cli.py report` HTML/Markdown drafts, and `cli.py replay` |
+| Nightly suite & trends   | Multi-device parallel `cli.py suite` (`--all-devices`/`--retries`/`--ipa`/`--pause-for-login`/`--diff-against`/`--gitlab-sync`), Feishu interactive risk cards with clickable report & GitLab issue links, `install_nightly.sh` Mac patrol station installer, `cli.py ledger`, `cli.py trend`, and `cli.py doctor` |
+| Local launch page        | View connected iPhones and booted Simulators, installed apps, start/stop/resume-login, view live logs, inspect reports/ledgers, and open online visual diffs |
 
 ## How It Works
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 160}} }%%
 flowchart TD
-    A["Select a target<br/>and app on Mac"] --> B["Launch<br/>XCTest Runner"]
-    B --> C["Capture the<br/>current interface"]
-    C --> D["Identify state and<br/>actionable regions"]
-    D --> E["Choose an action from<br/>config and history"]
-    E --> F["Tap, type,<br/>or gesture"]
-    F --> G{"Interruption or<br/>stalled screen?"}
-    G -- Yes --> H["Run the recovery<br/>flow"]
-    G -- No --> I["Record the action<br/>and screen"]
+    A["Select a target and app on Mac"] --> B["Launch XCTest Runner"]
+    B --> C["Capture the current interface"]
+    C --> D["Identify interface state and actionable regions"]
+    D --> E["Choose an action using configuration and exploration history"]
+    E --> F["Perform a tap, input, or gesture"]
+    F --> G{"Interruption or stalled screen?"}
+    G -- Yes --> H["Run the relevant recovery flow"]
+    G -- No --> I["Record action and interface state"]
     H --> I
-    I --> J{"Time limit<br/>reached?"}
+    I --> J{"Has the time limit been reached?"}
     J -- No --> C
-    J -- Yes --> K["Write the coverage<br/>summary and events"]
+    J -- Yes --> K["Write coverage summary and event records"]
 ```
 
 ## Architecture
@@ -134,7 +135,7 @@ Peregrine separates the execution layer, which depends on the iOS test runtime, 
 │   │   ├── models.py               iPhone product types (such as iPhone16,2) to marketing names, for the go-ios path
 │   │   ├── perf.py                 Host-side resource sampling and the sampling report
 │   │   ├── runtest.py              Runs the installed Runner through go-ios and forwards its log
-│   │   └── web/                    Launcher front end: index.html, launch.css, launch.js; site icons in web/pic/
+│   │   └── web/                    Launcher front end: index.html, launch.css, launch.js, and site icons
 │   └── crash/collect.py            Crash log collection and report
 └── Peregrine/
     ├── Peregrine.xcworkspace       Xcode workspace containing the Peregrine and Pods projects
@@ -186,7 +187,7 @@ To run on Linux or Windows (the Runner already installed on the phone from a Mac
 ### 1. Clone the repository and install dependencies
 
 ```bash
-git clone https://github.com/zhoujun94511/Peregrine_ios
+git clone https://github.com/zhoujun94511/Peregrine_ios.git
 cd Peregrine_ios/Peregrine
 pod install
 open Peregrine.xcworkspace
@@ -206,15 +207,11 @@ python3 tools/launch/server.py
 
 The launcher defaults to `http://127.0.0.1:8765/` and also listens on the local network. The terminal prints the LAN address at startup; other computers on the same network can open that address. Set `PEREGRINE_LAUNCH_HOST=127.0.0.1` to accept local connections only. Select the connected iPhone or a booted Simulator, enter the installed app's Bundle ID, set the run duration and action interval, and start the test. On first use, click **通信检查** (communication check) to confirm the Runner works on the target. A physical phone and the Simulator are both supported; differences are in the [handbook](Doc/handbook-en.md#physical-device-and-simulator).
 
-<p align="center">
-  <img src="pic/web界面.png" alt="Peregrine local launch page" width="720">
-</p>
-
 The installed-app list depends on `ideviceinstaller`. If the launcher cannot list apps in your environment, you can run from the command line and provide the Bundle ID directly.
 
 ### 4. Or run from the command line
 
-The command line shares its logic with the launcher. Tunnel and install logs are in `tools/launch/.run/`; downloads and each run's log and results are in `tools/launch/.local/`. From the repository root:
+The command line shares its logic with the launcher. Logs are in `tools/launch/.run/`; downloads and per-run results are in `tools/launch/.local/`. From the repository root:
 
 ```bash
 python3 tools/launch/cli.py devices                      # list connected iPhones and booted Simulators
@@ -257,7 +254,7 @@ After a run, inspect:
 
 - `peregrine-coverage.txt` — pages visited and visit counts.
 - `peregrine-events.jsonl` — per-step events, action timing, timeouts, app state changes, and exploration metrics.
-- `tools/launch/.local/rounds/run-<time>/device/perf-report.txt` — the sampling report when resource sampling is on: memory peak, memory growth slope per launch, the steps with the largest memory growth, main-thread stalls, and more; see the [handbook](Doc/handbook-en.md#resource-sampling).
+- `run-<time>-device/perf-report.txt` — the sampling report when resource sampling is on: memory peak, memory growth slope per launch, the steps with the largest memory growth, main-thread stalls, and more; see the [handbook](Doc/handbook-en.md#resource-sampling).
 - `tools/launch/.run/` — `tunnel.log`, and install logs on a Mac. Deleting this directory does not download anything again.
 - `tools/launch/.local/rounds/run-<time>/` — that run's log, `device/`, `crash/`, and export zip live in one directory.
 - In the launcher, **打包导出** (export bundle) downloads one zip with the run log, `.xcresult`, crash report, and device result files of the run; **导出日志** (export log) downloads the run log only.
@@ -273,7 +270,6 @@ Common configuration variables include:
 - `PEREGRINE_UI_SOURCE` — UI source mode: `combined`, `screenshot`, or `snapshot`.
 - `PEREGRINE_DATAPORT` — optional data port for instrumented view-tree access. When started from the launch page or `cli.py run`, the target app is checked for the stub first; if it does not answer on the port, the port is not passed for that run.
 - `PEREGRINE_COMMAND_PORT` — optional port for external JSON actions.
-- `PEREGRINE_NETWORK_PROBE_URL` — HTTP(S) address used by the network check. When unset, the Apple captive portal address is used.
 
 For detailed options covering page constraints, action sequences, and test steps, see the [handbook](Doc/handbook-en.md). For instrumentation setup, port passing, and protocol details, see the [instrumentation guide](Doc/instrumentation.md).
 
@@ -286,7 +282,7 @@ For detailed options covering page constraints, action sequences, and test steps
 - Alert, ad, and paywall detection relies on built-in Chinese and English keywords and rules; unusual wording or other languages may not be recognized reliably.
 - `peregrine-stub` is an optional debugging capability. It exposes view-tree data on a device-local port, and the service does not use HTTPS encryption. Use it only in test or debug builds; do not integrate it into production releases.
 - Page naming depends on available UI information. In screenshot-only mode, different screens may not be distinguishable by name; review event logs and exploration metrics as well.
-- The repository currently has no unit-test suite or CI configuration.
+- Host-side unit tests live under `tools/launch/tests`. GitHub Actions (`.github/workflows/offline-unit-tests.yml`) and GitLab CI (`.gitlab-ci.yml`) run the same 195-test offline subset, the launch-terminal JS check, and `python3 tools/scripts/static_audit.py --strict`. Native Objective-C host tests need macOS and clang.
 - Some China-region devices deny the runner wireless data (`wifi_denied`), so the runner cannot reach the internet. Exploration, the command port, and the stub use on-device ports only and are not affected; only a remote `sceneConfigURL` / `sceneCallback` needs the internet. `testPingNetwork` checks the communication paths; see the [handbook](Doc/handbook-en.md#communication-check).
 
 ## Documentation
@@ -300,7 +296,7 @@ This project is licensed under the [MIT License](LICENSE).
 
 ## Acknowledgements
 
-- The optional instrumentation component uses [GCDWebServer](https://github.com/swisspol/GCDWebServer).
+- The optional instrumentation component uses a built-in loopback HTTP server on `127.0.0.1` and does not depend on a third-party web library.
 
 - Linux and Windows run the Runner through [go-ios](https://github.com/danielpaulus/go-ios) (MIT License); the Windows tunnel uses the prebuilt `wintun.dll` from [Wintun](https://www.wintun.net/). Both are downloaded from their official locations at run time and are not distributed with this repository.
 

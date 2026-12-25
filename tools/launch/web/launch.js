@@ -1,5 +1,6 @@
 const device = document.querySelector("#device");
 const bundle = document.querySelector("#bundle");
+const bundleFilter = document.querySelector("#bundle-filter");
 const duration = document.querySelector("#duration");
 const throttle = document.querySelector("#throttle");
 const dataport = document.querySelector("#dataport");
@@ -28,10 +29,14 @@ const LIMITS = {
 
 let savedBundle = "";
 let savedUdid = "";
+let allApps = [];
 let prefsLoaded = false;
 let shownExit = null;
 let appsRequest = 0;
+let statusRequest = 0;
 let statusKind = "idle";
+const STATUS_POLL_ACTIVE_MS = 1000;
+const STATUS_POLL_IDLE_MS = 3000;
 
 function setStatus(text, kind) {
   status.textContent = text || "等待开始";
@@ -100,8 +105,43 @@ function showProblems(errors) {
   setFieldError("dataport", errors.dataport || "");
 }
 
+function launchToken() {
+  const meta = document.querySelector('meta[name="peregrine-token"]');
+  if (meta && meta.content) {
+    return meta.content;
+  }
+  try {
+    const search = typeof location !== "undefined" && location && location.search ? location.search : "";
+    if (search && typeof URLSearchParams !== "undefined") {
+      return new URLSearchParams(search).get("token") || "";
+    }
+  } catch (_) {
+    // Minimal test sandboxes may not expose location or URLSearchParams.
+  }
+  return "";
+}
+
+function authOptions(options) {
+  const token = launchToken();
+  if (!token) {
+    return options;
+  }
+  const base = options ? { ...options } : {};
+  base.headers = { ...(base.headers || {}), "X-Peregrine-Token": token };
+  return base;
+}
+
+function withTokenQuery(href) {
+  const token = launchToken();
+  if (!token) {
+    return href;
+  }
+  const sep = href.includes("?") ? "&" : "?";
+  return href + sep + "token=" + encodeURIComponent(token);
+}
+
 async function readJson(url, options) {
-  const response = await fetch(url, options);
+  const response = await fetch(url, authOptions(options));
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     const error = new Error(body.error || "请求失败");
@@ -159,10 +199,35 @@ function fillDevices(devices) {
   setFieldError("device", "");
 }
 
+function withDeviceQuery(url) {
+  const udid = device && device.value ? String(device.value).trim() : "";
+  if (!udid) {
+    return url;
+  }
+  const sep = url.includes("?") ? "&" : "?";
+  return url + sep + "udid=" + encodeURIComponent(udid);
+}
+
+function renderAppsSelect() {
+  const q = bundleFilter ? String(bundleFilter.value || "").trim().toLowerCase() : "";
+  const prev = bundle.value || savedBundle;
+  const filtered = q
+    ? allApps.filter((item) => (item.label + " " + item.value).toLowerCase().includes(q))
+    : allApps;
+  fillSelect(bundle, filtered, allApps.length ? "没有匹配的应用" : "这台设备上没有读到用户应用");
+  if (prev && [...bundle.options].some((option) => option.value === prev)) {
+    bundle.value = prev;
+  }
+  showChoice(bundle);
+  setFieldError("bundle", bundle.value ? "" : (allApps.length ? "没有匹配的应用" : "这台设备上没有读到用户应用"));
+  syncTargetLimits();
+}
+
 async function loadApps() {
   const request = ++appsRequest;
   const udid = device.value;
   if (!udid) {
+    allApps = [];
     fillSelect(bundle, [], "先选择设备");
     setFieldError("bundle", "");
     return;
@@ -175,16 +240,13 @@ async function loadApps() {
     if (request !== appsRequest) {
       return;
     }
-    const items = (data.apps || []).map((app) => ({ value: app.bundleId, label: app.label }));
-    fillSelect(bundle, items, "这台设备上没有读到用户应用");
-    if (savedBundle && [...bundle.options].some((option) => option.value === savedBundle)) {
-      bundle.value = savedBundle;
-    }
-    setFieldError("bundle", bundle.value ? "" : "这台设备上没有读到用户应用");
+    allApps = (data.apps || []).map((app) => ({ value: app.bundleId, label: app.label }));
+    renderAppsSelect();
   } catch (error) {
     if (request !== appsRequest) {
       return;
     }
+    allApps = [];
     fillSelect(bundle, [], "应用列表读取失败");
     setFieldError("bundle", error.message);
   }
@@ -213,19 +275,26 @@ function selectedSimulator() {
 
 function syncTargetLimits() {
   const sim = selectedSimulator();
-  stubCheck.disabled = start.disabled || !device.value || !bundle.value || sim;
+  stubCheck.disabled = start.disabled || !device.value || !bundle.value;
   stubCheck.title = sim
-    ? "模拟器无法从电脑探测插桩，开跑后由 Runner 自行探测"
+    ? "在模拟器上启动被测应用，直接通过本机 127.0.0.1 探测插桩端口与能力"
     : "在手机上启动被测应用，确认它接入了插桩并在这个端口应答";
   perf.title = sim
-    ? "模拟器没有电脑端 Instruments。开启后仅在插桩模式下由 Runner 采集内存、CPU、主线程卡顿、内存警告"
-    : "电脑端每秒采一次被测应用的内存、CPU、线程数、磁盘读写、文件与端口数、唤醒次数和屏幕帧率，并记录前后台切换；插桩模式下另外每步向插桩读一次内存、CPU、主线程卡顿、内存警告和设备温度。结果和采样报告随设备结果一起导出";
+    ? "模拟器没有电脑端 Instruments。开启后仅在插桩模式下由 Runner 采集内存、CPU、FPS、主线程卡顿、内存警告"
+    : "电脑端每秒采一次被测应用的内存、CPU、线程数、磁盘读写、文件与端口数、唤醒次数和屏幕帧率，并记录前后台切换；插桩模式下另外每步向插桩读一次内存、CPU、FPS、主线程卡顿、内存警告和设备温度。结果和采样报告随设备结果一起导出";
 }
 
 function applyStatus(data) {
   const collecting = Boolean(data.collecting);
   const running = Boolean(data.running) || collecting;
   const checking = data.test === "check";
+  const diagnostics = data.diagnostics && typeof data.diagnostics === "object" ? data.diagnostics : {};
+  const blockerMessage = typeof diagnostics.blocker_message === "string" ? diagnostics.blocker_message.trim() : "";
+  const overBudget = Number.isFinite(Number(diagnostics.over_budget_actions)) ? Math.max(0, Number(diagnostics.over_budget_actions)) : 0;
+  const terminalState = JSON.stringify([
+    data.test, data.exitCode, data.outcome, data.evidence, data.task_end_result, data.end_reason,
+    diagnostics.blocker || "", blockerMessage, overBudget
+  ]);
   start.disabled = running;
   check.disabled = running || !device.value;
   if (data.backend) {
@@ -236,9 +305,12 @@ function applyStatus(data) {
   if (data.running && data.stubCheck) {
     setNote(data.stubCheck, /success/.test(data.stubCheck) ? "ok" : "warn");
   }
-  stop.disabled = !data.running;
+  stop.disabled = !data.running && !collecting;
   device.disabled = running || device.options.length === 0;
   bundle.disabled = running || !device.value || !bundle.value;
+  if (bundleFilter) {
+    bundleFilter.disabled = running || !device.value || allApps.length === 0;
+  }
   showChoice(device);
   showChoice(bundle);
   refresh.disabled = running || !device.value;
@@ -251,33 +323,74 @@ function applyStatus(data) {
   copyLog.disabled = !hasLog;
   exportLog.disabled = !hasLog;
   exportRun.disabled = !data.hasExport;
-  const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
-  setLog(data.log || "");
-  if (nearBottom) {
-    log.scrollTop = log.scrollHeight;
+  const nextLog = data.log || "";
+  if (nextLog !== log.textContent) {
+    const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
+    setLog(nextLog);
+    if (nearBottom) {
+      log.scrollTop = log.scrollHeight;
+    }
   }
   if (collecting) {
     shownExit = null;
     setStatus(data.simulator || selectedSimulator() ? "正在拉回结果" : "正在收集设备结果和崩溃日志", "running");
   } else if (running) {
     shownExit = null;
-    setStatus(checking ? "通信检查进行中" : "测试进行中", "running");
-  } else if (data.exitCode != null && data.exitCode !== shownExit) {
-    shownExit = data.exitCode;
+    if (!checking && blockerMessage) {
+      setStatus("测试进行中（" + blockerMessage + "）", "warn");
+    } else if (!checking && overBudget > 0) {
+      setStatus("测试进行中（检测到 " + overBudget + " 个动作超预算未返回）", "warn");
+    } else {
+      setStatus(checking ? "通信检查进行中" : "测试进行中", "running");
+    }
+  } else if (data.exitCode != null && terminalState !== shownExit) {
+    shownExit = terminalState;
     if (checking) {
       setStatus(data.exitCode === 0 ? "通信检查通过" : "通信检查未通过，退出码 " + data.exitCode, data.exitCode === 0 ? "done" : "error");
+    } else if (data.outcome === "blocked") {
+      const reason = data.end_reason || data.task_end_result;
+      const message = {
+        paywall_exit_exhausted: "付费墙退出预算耗尽，探索阻塞，提前终止",
+        paywall_exit_unverified: "付费墙退出未确认，探索阻塞，提前终止",
+        image_preview_exhausted: "大图退出预算耗尽，探索阻塞，提前终止"
+      }[reason] || "探索阻塞，提前终止";
+      setStatus(message + (data.evidence === "incomplete" ? "；结果采集不完整" : ""), "warn");
+    } else if (data.evidence === "incomplete") {
+      setStatus("这一轮结果采集不完整，退出码 " + data.exitCode, "warn");
     } else if (data.exitCode === 0) {
-      setStatus("这一轮已结束", "done");
+      if (overBudget > 0) {
+        setStatus("这一轮已结束（期间有 " + overBudget + " 个动作超预算未返回）", "warn");
+      } else {
+        setStatus("这一轮已结束", "done");
+      }
+    } else if (blockerMessage) {
+      setStatus("这一轮已停止，退出码 " + data.exitCode + "：" + blockerMessage, "error");
+    } else if (overBudget > 0) {
+      setStatus("这一轮已停止，退出码 " + data.exitCode + "（有 " + overBudget + " 个动作超预算未返回）", "error");
     } else {
       setStatus("这一轮已停止，退出码 " + data.exitCode, "error");
     }
   } else if (!running && statusKind === "running") {
     setStatus("等待开始", "idle");
   }
+  const stubDiag = diagnostics.stub_diagnostics && typeof diagnostics.stub_diagnostics === "object" ? diagnostics.stub_diagnostics : null;
+  const stubDiagKey = !running && stubDiag && stubDiag.observations > 0
+    ? [data.stamp || "", stubDiag.observations, stubDiag.truncated || 0, stubDiag.hit_test_rate].join(":")
+    : "";
+  if (stubDiagKey && stubDiagKey !== applyStatus.lastStubDiagKey) {
+    applyStatus.lastStubDiagKey = stubDiagKey;
+    const rate = typeof stubDiag.hit_test_rate === "number" ? Math.round(stubDiag.hit_test_rate * 100) + "%" : "无";
+    const truncated = Number(stubDiag.truncated || 0);
+    setNote("插桩诊断：采样 " + stubDiag.observations + " 帧，截断 " + truncated + " 次，hit_test 有效率 " + rate, truncated > 0 ? "warn" : "ok");
+  }
 }
 
 async function refreshStatus() {
-  const data = await readJson("/api/status");
+  const request = ++statusRequest;
+  const data = await readJson(withDeviceQuery("/api/status"));
+  if (request !== statusRequest) {
+    return data;
+  }
   applyStatus(data);
   return data;
 }
@@ -315,7 +428,12 @@ dataport.addEventListener("input", () => {
   setNote("");
 });
 dataport.addEventListener("change", () => showField("dataport"));
+if (bundleFilter) {
+  bundleFilter.addEventListener("input", renderAppsSelect);
+}
+
 bundle.addEventListener("change", () => {
+  savedBundle = bundle.value;
   showChoice(bundle);
   setNote("");
   stubCheck.disabled = !device.value || !bundle.value || start.disabled;
@@ -381,6 +499,7 @@ document.querySelector("#launch-form").addEventListener("submit", async (event) 
       })
     });
     showProblems({});
+    statusRequest += 1;
     applyStatus(data);
   } catch (error) {
     if (error.field) {
@@ -422,6 +541,7 @@ check.addEventListener("click", async () => {
         dataport: port
       })
     });
+    statusRequest += 1;
     applyStatus(data);
   } catch (error) {
     if (error.field) {
@@ -434,7 +554,7 @@ check.addEventListener("click", async () => {
 });
 
 async function fetchLogText() {
-  const response = await fetch("/api/log");
+  const response = await fetch(withDeviceQuery("/api/log"), authOptions());
   if (!response.ok) {
     throw new Error("日志读取失败");
   }
@@ -446,22 +566,34 @@ copyLog.addEventListener("click", async () => {
     const text = await fetchLogText();
     if (!text) {
       copyLog.textContent = "空";
-      return;
+    } else {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      copyLog.textContent = "已复制";
     }
-    await navigator.clipboard.writeText(text);
-    copyLog.textContent = "已复制";
   } catch (error) {
     copyLog.textContent = "失败";
     setStatus(error.message, "error");
+  } finally {
+    setTimeout(() => {
+      copyLog.textContent = "复制";
+    }, 1600);
   }
-  setTimeout(() => {
-    copyLog.textContent = "复制";
-  }, 1600);
 });
 
 function download(href) {
   const link = document.createElement("a");
-  link.href = href;
+  link.href = withTokenQuery(withDeviceQuery(href));
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -475,20 +607,50 @@ stop.addEventListener("click", async () => {
   stop.disabled = true;
   setStatus("正在终止", "warn");
   try {
-    applyStatus(await readJson("/api/stop", { method: "POST" }));
+    const data = await readJson(withDeviceQuery("/api/stop"), { method: "POST" });
+    statusRequest += 1;
+    applyStatus(data);
   } catch (error) {
     setStatus(error.message, "error");
     stop.disabled = false;
   }
 });
 
+async function pollStatusLoop() {
+  while (true) {
+    const started = Date.now();
+    const hidden = typeof document !== "undefined" && Boolean(document.hidden);
+    if (!hidden) {
+      try {
+        await refreshStatus();
+      } catch (error) {
+        setStatus(error.message, "error");
+      }
+    }
+    const interval = statusKind === "running" ? STATUS_POLL_ACTIVE_MS : STATUS_POLL_IDLE_MS;
+    const delay = Math.max(0, interval - (Date.now() - started));
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+}
+
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      refreshStatus().catch(() => {});
+    }
+  });
+}
+
 loadDevices()
   .then(refreshStatus)
+  .then(() => {
+    pollStatusLoop();
+  })
   .catch((error) => {
     setFieldError("device", error.message);
     setStatus(error.message, "error");
   });
 
-setInterval(() => {
-  refreshStatus().catch((error) => setStatus(error.message, "error"));
-}, 1000);
+if (typeof window !== "undefined") {
+  window.PeregrineUI = { readJson, withTokenQuery, setStatus };
+}

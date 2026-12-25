@@ -22,6 +22,15 @@ tools/launch/.run/
 #   .local/build/       Mac install derived data
 #   .local/state.json   launch page prefs
 tools/launch/.local/
+tools/vision/.local/
+
+# Local build output copied under the Xcode project, and repo-root scratch.
+.local/
+Peregrine/.local/
+Peregrine/tools/
+
+# Local agent skills. Not part of the app.
+.agents/
 
 # Windows host venv. pymobiledevice3 is installed here on first --perf.
 .venv/

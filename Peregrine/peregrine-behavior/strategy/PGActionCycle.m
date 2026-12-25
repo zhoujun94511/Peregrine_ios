@@ -29,7 +29,7 @@ static const NSInteger PGEmptyTreeRestartLimit = 50;
         {
             self.emptyTreeCount = 0;
             result.status = PGActionCycleStatusOperate;
-            result.operate = [PGOperate restart];
+            result.operate = [PGOperate restartWithSource:@"short_tree"];
             return result;
         }
         result.status = PGActionCycleStatusRetry;

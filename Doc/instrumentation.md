@@ -2,53 +2,47 @@
 
 [简体中文](插桩接入.md) · [English](instrumentation.md)
 
-Updated 2026-10-22. The stub (`peregrine-stub` / `PGStub` in the code) lets Peregrine read the view tree inside the app under test, instead of splitting a screenshot. After integration, page names come from view controllers and tap targets come from real controls, so exploration is more accurate.
+Updated 2026-12-19. The stub (`peregrine-stub` / `PGStub` in the code) lets Peregrine read the view tree inside the app under test, instead of splitting a screenshot. After integration, page names come from view controllers and tap targets come from real controls (including SwiftUI synthetic traits, `UIScrollView` `scroll_at_bottom`/`scroll_at_right` boundary signals, and opt-in non-blocking `WKWebView` visible DOM extraction via `PEREGRINE_STUB_WEBVIEW_DOM=1` with zero default overhead), so exploration is more accurate. `peregrine-stub` strictly keeps a **read-only whitebox observation and diagnostics boundary**, has **zero third-party dependencies** (built-in loopback `127.0.0.1` HTTP/1.1 server, no `GCDWebServer`), and supports both **CocoaPods** and **Swift Package Manager (SPM)**.
 
-The stub is optional. Without it, Peregrine still works, using screenshots and system snapshots. On a Simulator the protocol is the same: the Runner and the app share `127.0.0.1` inside the guest. The host cannot preflight with `iproxy`; `cli.py stub` prints `skipped` and the Runner probes after launch. The app under test must be an `iphonesimulator` build. See [Physical device and Simulator](handbook-en.md#physical-device-and-simulator).
+The stub is optional. Without it, Peregrine still works, using screenshots and system snapshots. On a Simulator the protocol is the same: the Runner and the app share `127.0.0.1`, and `cli.py stub` / the launch page can also probe Simulator ports and capabilities directly over host `127.0.0.1`. The app under test must be an `iphonesimulator` build. See [Physical device and Simulator](handbook-en.md#physical-device-and-simulator).
 
 Before you start:
 
 - You can change and rebuild the app under test, and install a Debug build on the test phone or a booted Simulator.
-- The app under test uses CocoaPods. If it does not, see section 3.
+- The app under test uses CocoaPods or Swift Package Manager (SPM). Without a package manager, see section 3.
 - Peregrine itself has already run once, following the [README](../README_en.md).
 
 ## 1. Quick integration
 
-### Step 1: Add the dependency
+### Step 1: Add the dependency (CocoaPods or SPM)
 
-In the app's Podfile, add two lines to the app target:
+**Option A: CocoaPods**
+
+In the app's Podfile, add one line to the app target (no `GCDWebServer` or iOS 8 workaround needed):
 
 ```ruby
 target 'YourApp' do
   # ... existing pods
   pod 'peregrine-stub', :path => '<peregrine-ios repo>/Peregrine', :configurations => ['Debug']
-  pod 'GCDWebServer', :configurations => ['Debug']
 end
 ```
 
 - `:path` points at this repository's `Peregrine/` directory (where `peregrine-stub.podspec` lives).
 - `:configurations => ['Debug']` keeps the stub out of Release. If the test build uses another configuration (for example a custom `Beta`), list that name as well.
-- GCDWebServer is a stub dependency and is already declared in the podspec, so CocoaPods installs it automatically. The extra line is required because `:configurations` is not passed to dependencies; without it, GCDWebServer is linked into Release.
-
-If the Podfile has `use_frameworks!`, or the build reports `SDK does not contain 'libarclite'`, add the following at the end of the Podfile (merge it into an existing `post_install` if you have one). GCDWebServer declares iOS 8; current Xcode no longer builds deployment targets below iOS 12:
-
-```ruby
-post_install do |installer|
-  installer.pods_project.targets.each do |target|
-    target.build_configurations.each do |config|
-      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 12.0
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '12.0'
-      end
-    end
-  end
-end
-```
 
 Then run:
 
 ```shell
 pod install
 ```
+
+**Option B: Swift Package Manager (SPM)**
+
+The repository root ships a zero-dependency `Package.swift` exposing library product `PeregrineStub` (iOS 12+):
+
+1. In Xcode, choose `File > Add Package Dependencies...`, click `Add Local...`, and select this repository root (or enter its Git URL).
+2. Link `PeregrineStub` into your Debug / test target only; do not ship it in Release / App Store archives.
+3. Ensure `Other Linker Flags` includes `-ObjC` (or `-all_load`) so the linker retains `PGStub`'s `+load` self-registration.
 
 No application code is required. The stub loads when the app starts, and it only opens its server when Peregrine launches the app (see section 4). If the user opens the app from the Home Screen, the stub does nothing.
 
@@ -140,7 +134,7 @@ If the name is wrong or the class is not a `PGStub` subclass, the app console pr
 
 ## 3. Without CocoaPods
 
-This repository's `Peregrine.xcworkspace` has a `peregrine_stub` scheme. The product is `peregrine_stub.framework` with GCDWebServer already linked. The test app in section 6 uses this path:
+This repository's `Peregrine.xcworkspace` has a `peregrine_stub` scheme. The product is `peregrine_stub.framework`. The test app in section 6 uses this path:
 
 1. In this repository's `Peregrine/` directory run `pod install`, open `Peregrine.xcworkspace` in Xcode, and select the `peregrine_stub` scheme. For a physical phone, destination Any iOS Device; for a Simulator, build again against that Simulator. The two slices cannot be mixed.
 2. Add the built `peregrine_stub.framework` to the app target, Embed & Sign under General > Frameworks, Libraries, and Embedded Content.
@@ -166,20 +160,20 @@ Each tree fetch waits at most 4 seconds; a timeout counts as an empty tree.
 
 ## 5. Common problems
 
-| Symptom                                                                       | Cause and fix                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-|-------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Symptom                                                                       | Cause and fix                                                                                                                                                                                                                                                                                                                                                                                    |
+|-------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Self-check prints `stub failed port 9797`, or the run log is `alive 0`        | Check in order: the target has the Debug build (or the configuration listed in `:configurations`), and on a Simulator it must be an `iphonesimulator` slice; the app target's Other Linker Flags include `$(inherited)`; the port is free (the Xcode check in step 3 prints `start peregrine stub listen failed` if it is not); a cold start did not take more than 6 seconds (the stub listens 2 seconds after launch, and the probe waits only 8 seconds) |
-| Why Other Linker Flags must include `$(inherited)`                            | The stub starts from `+load`. CocoaPods adds `-ObjC` through `$(inherited)` so the linker keeps `PGStub` even when nothing references it directly. A hard-coded flag without `$(inherited)` drops the stub: the build succeeds, but nothing listens on the port                                                                                                                                                                                             |
-| Release build: `Undefined symbols ... _OBJC_CLASS_$_PGStub`                   | The subclass is not wrapped in `#if DEBUG`; see section 2                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Build: `SDK does not contain 'libarclite'`                                    | The Podfile is missing the `post_install` from step 1                                                                                                                                                                                                                                                                                                                                                                                                       |
-| GCDWebServer is still in the Release build                                    | The Podfile omitted `pod 'GCDWebServer', :configurations => ['Debug']`                                                                                                                                                                                                                                                                                                                                                                                      |
-| The app has no stub, but a data port was filled in                            | The pre-run check reports `stub check none`, the port is not passed, and the run uses screenshots without waiting 8 seconds for a probe timeout                                                                                                                                                                                                                                                                                                             |
-| The message ends with "already closed the previous owner of this port …"      | Another stubbed app still in the background held the port. The pre-run check ended that process; this run continues                                                                                                                                                                                                                                                                                                                                         |
-| First log line is `stub check other`, or the Runner logs `belongs to … not …` | The port is taken and could not be closed automatically: the owner is a legacy stub that cannot report a Bundle ID, or ending the process failed (the reason is in the message). Close other stubbed apps on the target, or give the app under test another port                                                                                                                                                                                            |
-| First log line is `stub check legacy`                                         | The stub in the app predates `app_info`. It works, but ownership cannot be checked. `pod install` again and rebuild the Debug package to upgrade                                                                                                                                                                                                                                                                                                            |
-| Does opening the app from the Home Screen start the server?                   | No. Only a Peregrine launch passes `stubPort`                                                                                                                                                                                                                                                                                                                                                                                                               |
-| A button is in the tree but is never tapped                                   | Under section 7 it may be marked not clickable: disabled, an ancestor has interaction off, off-screen, or fully covered by a view above it                                                                                                                                                                                                                                                                                                                  |
-| The subclass did not take effect                                              | Check the app console for `is not a PGStub subclass`. A Swift subclass needs `@objc(Name)`                                                                                                                                                                                                                                                                                                                                                                  |
+| Why Other Linker Flags must include `$(inherited)`                            | The stub starts from `+load`. CocoaPods adds `-ObjC` through `$(inherited)` so the linker keeps `PGStub` even when nothing references it directly. A hard-coded flag without `$(inherited)` drops the stub: the build succeeds, but nothing listens on the port                                                                                                                                  |
+| Release build: `Undefined symbols ... _OBJC_CLASS_$_PGStub`                   | The subclass is not wrapped in `#if DEBUG`; see section 2                                                                                                                                                                                                                                                                                                                                        |
+| Build: `SDK does not contain 'libarclite'`                                    | The Podfile is missing the `post_install` from step 1                                                                                                                                                                                                                                                                                                                                            |
+| `PGStub` is still in the Release build                                        | The Podfile omitted `:configurations => ['Debug']`, so the stub was linked into the release configuration                                                                                                                                                                                                                                                                                     |
+| The app has no stub, but a data port was filled in                            | The pre-run check reports `stub check none`, the port is not passed, and the run uses screenshots without waiting 8 seconds for a probe timeout                                                                                                                                                                                                                                                  |
+| The message ends with "already closed the previous owner of this port …"      | Another stubbed app still in the background held the port. The pre-run check ended that process; this run continues                                                                                                                                                                                                                                                                              |
+| First log line is `stub check other`, or the Runner logs `belongs to … not …` | The port is taken and could not be closed automatically: the owner is a legacy stub that cannot report a Bundle ID, or ending the process failed (the reason is in the message). Close other stubbed apps on the target, or give the app under test another port                                                                                                                                 |
+| First log line is `stub check legacy`                                         | The stub in the app predates `app_info`. It works, but ownership cannot be checked. `pod install` again and rebuild the Debug package to upgrade                                                                                                                                                                                                                                                 |
+| Does opening the app from the Home Screen start the server?                   | No. Only a Peregrine launch passes `stubPort`                                                                                                                                                                                                                                                                                                                                                    |
+| A button is in the tree but is never tapped                                   | Under section 7 it may be marked not clickable: disabled, an ancestor has interaction off, off-screen, or fully covered by a view above it                                                                                                                                                                                                                                                       |
+| The subclass did not take effect                                              | Check the app console for `is not a PGStub subclass`. A Swift subclass needs `@objc(Name)`                                                                                                                                                                                                                                                                                                       |
 
 ## 6. Validation records
 
@@ -195,7 +189,7 @@ On 2026-10-21, on an iPhone 15 Pro Max (iOS 18.6.2), a test app was used. Its ho
 | Tree after presenting a `pageSheet`                                    | Page name `SDSheet`; the sheet buttons are clickable; home buttons and list rows underneath are not                                                                                          |
 | Peregrine, 2 minutes                                                   | Passed. All 69 steps used the stub tree; reached `SDHome`, `SDSheet`, `SDDetail`; 31 taps hit elements directly; the app was restarted 7 times, each time reattached by the empty-tree probe |
 | Mid-run, restart the app so the stub no longer starts                  | Passed. After 4 empty trees: `stub lost on port 9797`, then screenshot and snapshot correction; the subclass-hidden card was never tapped while the stub was in use                          |
-| Section 1 CocoaPods integration (static library and `use_frameworks!`) | Debug contains `PGStub` and GCDWebServer; Release contains neither. After installing the Debug build, `testPingNetwork` prints `stub success port 9797`                                      |
+| Section 1 CocoaPods integration (static library and `use_frameworks!`) | Debug contains `PGStub`; Release does not. After installing the Debug build, `testPingNetwork` prints `stub success port 9797`                                      |
 | Section 3 framework integration                                        | `testPingNetwork` prints `stub success port 9797`                                                                                                                                            |
 | Section 2 Swift subclass, `use_frameworks!`                            | Debug and Release both compile. With `PGStubClass=MyStub` the card is absent; without `@objc(Name)` it prints `is not a PGStub subclass, using PGStub` and the card stays in the tree        |
 | Request without `Content-Type: application/json`, or a non-JSON body   | Returns a normal result or `-32601`; the app does not crash                                                                                                                                  |
@@ -224,9 +218,10 @@ The stub does not check `Content-Type`. A body that is not a JSON object is trea
 | Method         | Stub behavior                                                                                                                                                                                                                                                                                                                                                                                              | Who uses it                                                |
 |----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------|
 | `kill_process` | Does not enter the main thread; returns `result: true`; the process does not exit                                                                                                                                                                                                                                                                                                                          | `PGStubWatch` probe                                        |
-| `app_info`     | Does not enter the main thread; `result` is `{"bundle_id", "name", "version"}` from the host app's `Info.plist`                                                                                                                                                                                                                                                                                            | `PGStubWatch` and the launch page, to check port ownership |
-| `app_perf`     | Does not enter the main thread; `result` is `{"footprint_bytes", "cpu_percent", "threads", "main_max_ms", "main_slow", "memory_warnings", "thermal_state"}`. Field meanings are in the handbook section "Stub-side sampling". With `stubPerf=1` in the launch environment, main-thread watching starts with the app; otherwise it starts on the first request; it stops after 10 seconds without a request | `PGPerfSampler`, once per step when `PEREGRINE_PERF` is on |
-| `get_ui_tree`  | Builds the tree on the main thread, serializes in the background; `result` is an array of `elem_info` trees. Concurrent requests while the main thread is busy share one build. An exception while building returns an empty array                                                                                                                                                                         | `PGStepScreen`, every step                                 |
+| `app_info`     | Does not enter the main thread; `result` is `{"bundle_id", "name", "version", "protocol_version": 2, "source_capabilities": {...}, "features": {...}}` | `PGStubWatch` and the launch page, to check port ownership and v2 capabilities |
+| `app_perf`     | Does not enter the main thread; `result` is `{"footprint_bytes", "cpu_percent", "threads", "main_max_ms", "main_slow", "memory_warnings", "thermal_state", "fps", "low_fps_frames"}`. `fps` / `low_fps_frames` (<30fps) are gathered by an on-demand `CADisplayLink` that invalidates automatically after 10 seconds idle | `PGPerfSampler`, once per step when `PEREGRINE_PERF` is on |
+| `app_state`    | Read-only diagnostics RPC: returns active VC stack (including modals), `active_transition`, `main_queue_lag_ms`, keyboard state, and latest tree build stats (truncation & timing) | Runner / host diagnostics |
+| `get_ui_tree`  | Builds the tree on the main thread, serializes in the background; `result` is an array of `elem_info` trees with canonical `role`/`type` + `raw_type`, native UIKit control values, sensitive-field redaction, SwiftUI `accessibilityElements`, and `source_diagnostics` + `keyboard_state` on `result[0]` | `PGStepScreen`, every step |
 
 Any other method name returns `{"error":{"code":-32601,"message":"method not found"}}`.
 

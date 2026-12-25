@@ -2,6 +2,41 @@
 
 @implementation PGOperate
 
+- (void)setName:(NSString *)name
+{
+    _name = [name copy];
+    if(name.length == 0)
+    {
+        _sourceNodeType = nil;
+    }
+    else if([name rangeOfString:@":"].location == NSNotFound)
+    {
+        _sourceNodeType = [name copy];
+    }
+}
+
+- (void)scaleFromSize:(CGSize)source toSize:(CGSize)destination
+{
+    if(destination.width <= 0 || destination.height <= 0 || source.width < 1 || source.height < 1) return;
+    PGElementRect rect = self.rect;
+    rect.left = (NSInteger)(rect.left * destination.width / source.width);
+    rect.top = (NSInteger)(rect.top * destination.height / source.height);
+    rect.width = (NSInteger)(rect.width * destination.width / source.width);
+    rect.height = (NSInteger)(rect.height * destination.height / source.height);
+    self.rect = rect;
+    if(self.path.count > 0)
+    {
+        NSMutableArray<NSDictionary *> *path = [NSMutableArray arrayWithCapacity:self.path.count];
+        for(NSDictionary *point in self.path)
+        {
+            if(![point isKindOfClass:[NSDictionary class]]) continue;
+            [path addObject:@{@"x": @([point[@"x"] doubleValue] * destination.width / source.width),
+                              @"y": @([point[@"y"] doubleValue] * destination.height / source.height)}];
+        }
+        self.path = path;
+    }
+}
+
 - (NSDictionary *)dictionary
 {
     return @{
@@ -33,10 +68,16 @@
 
 + (PGOperate *)restart
 {
+    return [self restartWithSource:@"unspecified"];
+}
+
++ (PGOperate *)restartWithSource:(NSString *)source
+{
     PGOperate *operate = [[PGOperate alloc] init];
     operate.act = @"RESTART";
     operate.stateID = @"g0s2";
     operate.actionID = @"g0a9";
+    operate.restartSource = source;
     return operate;
 }
 
@@ -46,6 +87,7 @@
     operate.act = @"CLICK";
     operate.rect = node.rect;
     operate.name = node.type;
+    operate.sourceNodeType = node.type;
     operate.text = node.label.length > 0 ? node.label : node.value;
     return operate;
 }

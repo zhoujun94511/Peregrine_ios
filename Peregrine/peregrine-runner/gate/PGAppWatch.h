@@ -1,6 +1,8 @@
 #import <XCTest/XCTest.h>
 
 NS_ASSUME_NONNULL_BEGIN
+@class PGEventLog;
+@class PGExecutionPolicy;
 
 typedef NS_ENUM(NSInteger, PGAppWatchRecovery) {
     PGAppWatchRecoveryNone = 0,
@@ -22,9 +24,13 @@ typedef NS_ENUM(NSInteger, PGForegroundWatch) {
 // The foreground process is XCUIApplication.state, not a screen title.
 // A sheet covering most of the target is handled separately: activate does not close it.
 @interface PGAppWatch : NSObject
-@property (nonatomic, assign, readonly) PGAppWatchRecovery lastRecovery;
-@property (nonatomic, assign, readonly) XCUIApplicationState lastState;
-@property (nonatomic, assign, readonly) NSInteger lastAttempt;
+- (instancetype)initWithPolicy:(PGExecutionPolicy *)policy;
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+@property (nonatomic, strong, nullable) PGEventLog *eventLog;
+@property (atomic, assign, readonly) PGAppWatchRecovery lastRecovery;
+@property (atomic, assign, readonly) XCUIApplicationState lastState;
+@property (atomic, assign, readonly) NSInteger lastAttempt;
 - (PGForegroundWatch)considerProcess:(XCUIApplication *)application allowsRestart:(BOOL)allowsRestart;
 - (PGForegroundWatch)considerCovered:(BOOL)covered application:(XCUIApplication *)application allowsRestart:(BOOL)allowsRestart;
 - (BOOL)coverHoldActive;

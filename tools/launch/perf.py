@@ -3,12 +3,16 @@
 Works the same on macOS, Linux and Windows with iOS 17.4+ over USB, without root. The userspace tunnel is
 forced so it never competes with Xcode or devicectl for the device's RemoteXPC connection.
 """
+import bisect
 import datetime
 import json
 import os
+import pathlib
+import signal
 import subprocess
 import sys
 import threading
+import time
 
 from core import TOOLS_DIR, run_command
 
@@ -49,61 +53,44 @@ def _layout():
     return root, folder, os.path.join(root, folder, name)
 
 
-def venv_python():
-    """Project .venv, the interpreter used to launch host-side sampling."""
-    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-    folder, name = ("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")
-    return os.path.join(root, ".venv", folder, name)
-
-
-def tool_beside(python):
-    name = "pymobiledevice3.exe" if os.name == "nt" else "pymobiledevice3"
-    return os.path.join(os.path.dirname(python), name)
-
-
 def installed_pymobiledevice3():
     """The pymobiledevice3 to use without installing anything; empty when it still has to be installed."""
-    path = os.environ.get("PYMOBILEDEVICE3", "").strip()
-    if path:
-        return path
-    if os.name == "nt":
-        bundled = tool_beside(venv_python())
-        if os.path.isfile(bundled):
-            return bundled
+    binary = os.environ.get("PYMOBILEDEVICE3", "").strip()
+    if binary:
+        return binary
     target = _layout()[2]
     return target if os.path.isfile(target) else ""
 
 
+_INSTALL_LOCK = threading.Lock()
+
+
 def pymobiledevice3():
-    """pymobiledevice3 PMD3_VERSION from the project .venv, installed there on first use."""
-    path = installed_pymobiledevice3()
-    if path:
-        return path
-    if sys.version_info < (3, 9):
-        major, minor = sys.version_info[0], sys.version_info[1]
-        raise RuntimeError("pymobiledevice3 需要 Python 3.9 及以上，当前 %d.%d" % (major, minor))
-    python = venv_python()
-    if os.name == "nt" and os.path.isfile(python):
-        sys.stderr.write("perf tool install pymobiledevice3 %s into .venv\n" % PMD3_VERSION)
-        code, output, error = run_command([python, "-m", "pip", "install", "-q", "-r", REQUIREMENTS], INSTALL_TIMEOUT)
-        target = tool_beside(python)
+    """pymobiledevice3 PMD3_VERSION in its own virtualenv, installed on first use."""
+    binary = installed_pymobiledevice3()
+    if binary:
+        return binary
+    with _INSTALL_LOCK:
+        binary = installed_pymobiledevice3()
+        if binary:
+            return binary
+        if sys.version_info < (3, 9):
+            major, minor = sys.version_info[:2]
+            raise RuntimeError("pymobiledevice3 需要 Python 3.9 及以上，当前 %d.%d" % (major, minor))
+        root, folder, target = _layout()
+        sys.stderr.write("perf tool install pymobiledevice3 %s, first use only\n" % PMD3_VERSION)
+        code, output, error = run_command([sys.executable, "-m", "venv", root], 300)
+        if code != 0:
+            raise RuntimeError(failure(error or output, "venv exited %d" % code))
+        pip_name = "python.exe" if os.name == "nt" else "python"
+        pip = os.path.join(root, folder, pip_name)
+        code, output, error = run_command(
+            [pip, "-m", "pip", "install", "-q", "-r", REQUIREMENTS], INSTALL_TIMEOUT
+        )
         if code != 0 or not os.path.isfile(target):
             raise RuntimeError(failure(error or output, "pip exited %d" % code))
         sys.stderr.write("perf tool install success\n")
         return target
-    root, folder, target = _layout()
-    sys.stderr.write("perf tool install pymobiledevice3 %s, first use only\n" % PMD3_VERSION)
-    code, output, error = run_command([sys.executable, "-m", "venv", root], 300)
-    if code != 0:
-        raise RuntimeError(failure(error or output, "venv exited %d" % code))
-    pip = os.path.join(root, folder, "python.exe" if os.name == "nt" else "python")
-    code, output, error = run_command(
-        [pip, "-m", "pip", "install", "-q", "-r", REQUIREMENTS], INSTALL_TIMEOUT
-    )
-    if code != 0 or not os.path.isfile(target):
-        raise RuntimeError(failure(error or output, "pip exited %d" % code))
-    sys.stderr.write("perf tool install success\n")
-    return target
 
 
 # The notifications command stops at the first payload its JSON encoder does not know; this writes such
@@ -125,11 +112,11 @@ sys.exit(main())
 
 def tolerant_command(tool):
     """tool through its own interpreter with TOLERANT_MAIN when it sits in a virtualenv, else tool as is."""
-    folder = os.path.dirname(tool)
+    folder = pathlib.Path(tool).parent
     for name in ("python.exe", "python3", "python"):
-        python = os.path.join(folder, name)
-        if os.path.isfile(python):
-            return [python, "-c", TOLERANT_MAIN]
+        python = folder / name
+        if python.is_file():
+            return [str(python), "-c", TOLERANT_MAIN]
     return [tool]
 
 
@@ -195,24 +182,69 @@ class HostPerf:
     def _spawn(label, command, stdout_path, log, stamp=False):
         sink = open(stdout_path, "w", encoding="utf-8") if stdout_path else subprocess.DEVNULL
         guarded = [sys.executable, "-B", os.path.abspath(__file__), "--guard"] + (["--stamp"] if stamp else []) + command
-        handle = subprocess.Popen(guarded, stdout=sink, stderr=log, stdin=subprocess.PIPE)
+        kwargs = {"stdout": sink, "stderr": log, "stdin": subprocess.PIPE}
+        if os.name != "nt":
+            kwargs["start_new_session"] = True
+        try:
+            handle = subprocess.Popen(guarded, **kwargs)
+        except BaseException:
+            if sink is not subprocess.DEVNULL:
+                try:
+                    sink.close()
+                except OSError:
+                    pass
+            raise
         return label, handle, sink
 
-    def stop(self):
+    def stop(self, timeout=15.0):
+        # Phase 1: signal all still-running monitors simultaneously by closing stdin
+        # so worst-case shutdown time is bounded by one timeout instead of N * timeout.
+        active = []
         for label, handle, sink in self.handles:
             if handle.poll() is not None:
                 self.exits.append((label, handle.returncode))
             else:
                 try:
-                    handle.stdin.close()
-                    handle.wait(timeout=15)
-                except (OSError, subprocess.TimeoutExpired):
-                    handle.kill()
-                    handle.wait()
+                    if handle.stdin is not None and not handle.stdin.closed:
+                        handle.stdin.close()
+                except OSError:
+                    pass
+                active.append((label, handle, sink))
+
+        # Phase 2: wait up to a single shared deadline across all active monitors.
+        deadline = time.monotonic() + max(0.0, float(timeout))
+        for label, handle, sink in active:
+            remaining = max(0.0, deadline - time.monotonic())
+            try:
+                handle.wait(timeout=remaining)
+            except subprocess.TimeoutExpired:
+                if os.name != "nt":
+                    try:
+                        os.killpg(handle.pid, signal.SIGKILL)
+                    except (ProcessLookupError, OSError):
+                        try:
+                            handle.kill()
+                        except OSError:
+                            pass
+                else:
+                    try:
+                        handle.kill()
+                    except OSError:
+                        pass
+                handle.wait()
+
+        # Phase 3: ensure every stdin pipe and output sink is closed.
+        for _, handle, sink in self.handles:
             if handle.stdin is not None and not handle.stdin.closed:
-                handle.stdin.close()
+                try:
+                    handle.stdin.close()
+                except OSError:
+                    pass
             if sink is not subprocess.DEVNULL:
-                sink.close()
+                try:
+                    sink.close()
+                except OSError:
+                    pass
         self.handles = []
 
     def line(self):
@@ -227,7 +259,21 @@ class HostPerf:
             first, last = parse_time(rows[0].get("timestamp")), parse_time(rows[-1].get("timestamp"))
             if first is not None and last is not None:
                 frames = [row for row in frames if first <= (parse_time(row.get("timestamp")) or first) <= last]
-            kept = [row for row in frames if in_foreground(states, rows, parse_time(row.get("timestamp")))]
+            row_samples = []
+            for row in rows:
+                sampled = parse_time(row.get("timestamp"))
+                if sampled is not None:
+                    row_samples.append((sampled, row.get("pid")))
+            row_samples.sort(key=lambda pair: pair[0])
+            row_times = [pair[0] for pair in row_samples]
+            states_by_pid = {}
+            for changed, state, owner in states:
+                states_by_pid.setdefault(owner, []).append((changed, state))
+            state_times_by_pid = {pid: [pair[0] for pair in pairs] for pid, pairs in states_by_pid.items()}
+            kept = [
+                row for row in frames
+                if _in_foreground_fast(row_times, row_samples, state_times_by_pid, states_by_pid, parse_time(row.get("timestamp")))
+            ]
             background = len(frames) - len(kept)
             frames = kept
         frames = [row["fps"] for row in frames if isinstance(row.get("fps"), (int, float))]
@@ -320,6 +366,23 @@ def backgrounded(states):
     return count
 
 
+def _in_foreground_fast(row_times, row_samples, state_times_by_pid, states_by_pid, when):
+    if when is None:
+        return True
+    pid = None
+    if row_times:
+        pos = bisect.bisect_right(row_times, when) - 1
+        if pos >= 0:
+            pid = row_samples[pos][1]
+    current = FOREGROUND_STATE
+    pid_times = state_times_by_pid.get(pid)
+    if pid_times:
+        s_pos = bisect.bisect_right(pid_times, when) - 1
+        if s_pos >= 0:
+            current = states_by_pid[pid][s_pos][1]
+    return current.startswith(FOREGROUND_STATE)
+
+
 def in_foreground(states, rows, when):
     """Whether the process sampled last before when was in front; it counts as in front until its own state change says otherwise."""
     if when is None:
@@ -339,20 +402,22 @@ def in_foreground(states, rows, when):
     return current.startswith(FOREGROUND_STATE)
 
 
-def read_jsonl(path):
-    rows = []
+def iter_jsonl(path):
     if not os.path.isfile(path):
-        return rows
+        return
     with open(path, encoding="utf-8", errors="replace") as handle:
         for text in handle:
             text = text.strip()
             if not text.startswith("{"):
                 continue
             try:
-                rows.append(json.loads(text))
+                yield json.loads(text)
             except ValueError:
                 continue
-    return rows
+
+
+def read_jsonl(path):
+    return list(iter_jsonl(path))
 
 
 def read_text(path):
@@ -381,10 +446,9 @@ def local_time(stamp):
 
 def write_report(out):
     """Ties the samples in out to the steps of the event log there; returns the log line to print."""
-    rows = [row for row in read_jsonl(os.path.join(out, PROCESS_FILE)) if parse_time(row.get("timestamp")) and row.get("physFootprint")]
-    events = read_jsonl(os.path.join(out, EVENTS_FILE))
-    steps, stalls, warnings, heat = [], [], [], []
-    for event in events:
+    rows = [row for row in iter_jsonl(os.path.join(out, PROCESS_FILE)) if parse_time(row.get("timestamp")) and row.get("physFootprint")]
+    steps, stub_samples, stalls, warnings, heat = [], [], [], [], []
+    for event in iter_jsonl(os.path.join(out, EVENTS_FILE)):
         when = parse_time(event.get("timestamp"))
         if event.get("event_type") == "action_start" and when is not None:
             action = event.get("action") or {}
@@ -392,6 +456,8 @@ def write_report(out):
             steps.append((when, len(steps) + 1, text))
         elif event.get("event_type") == "perf":
             sample, step = event.get("perf") or {}, steps[-1] if steps else None
+            if isinstance(sample, dict) and sample:
+                stub_samples.append((event, sample, step))
             if (sample.get("main_max_ms") or 0) >= SLOW_MAIN_MS:
                 stalls.append((event, step))
             if (sample.get("memory_warnings") or 0) > 0:
@@ -399,7 +465,7 @@ def write_report(out):
             if sample.get("thermal_state") not in (None, "nominal"):
                 heat.append((event, step))
     states, notices = read_notifications(out, {row.get("pid") for row in rows})
-    if not rows and not stalls and not warnings and not heat:
+    if not rows and not stub_samples and not stalls and not warnings and not heat:
         return "perf report skipped: no samples"
     lines = []
     if rows:
@@ -421,6 +487,14 @@ def write_report(out):
             lines.append("  " + resource_text(group))
         lines.append("")
         lines.append("应用退到后台 %d 次（不含进程结束）" % backgrounded(states))
+    elif stub_samples:
+        lines.extend(stub_perf_lines(stub_samples, steps))
+    stub_fps = [sample["fps"] for _, sample, _ in stub_samples if isinstance(sample.get("fps"), (int, float)) and sample["fps"] > 0]
+    if rows and stub_fps:
+        low_frames = sum(int(sample.get("low_fps_frames") or 0) for _, sample, _ in stub_samples)
+        lines.append("")
+        lines.append("插桩 FPS：均值 %.1f，最低 %.1f，低帧（<%d FPS）%d 帧（%d 次采样）" % (
+            sum(stub_fps) / len(stub_fps), min(stub_fps), LOW_FPS, low_frames, len(stub_fps)))
     lines.append("")
     if notices:
         lines.append("系统内存级别通知（电脑端，code 含义 Apple 未公开，pid -1 表示整机）：")
@@ -443,10 +517,54 @@ def write_report(out):
             lines.append(title + "：")
             for event, step in items:
                 lines.append("  %s，%s，%s" % (event["perf"][key], local_time(event.get("timestamp")), step_label(step)))
-    path = os.path.join(out, REPORT_FILE)
-    with open(path, "w", encoding="utf-8") as handle:
+    report_path = os.path.join(out, REPORT_FILE)
+    tmp_path = report_path + ".tmp.%d" % os.getpid()
+    with open(tmp_path, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")
-    return "perf report success %s" % path
+    os.replace(tmp_path, report_path)
+    return "perf report success %s" % report_path
+
+
+def stub_perf_lines(stub_samples, steps):
+    """Formats pure-Stub perf events from peregrine-events.jsonl when host sysmon samples are absent."""
+    lines = ["插桩性能采样（共 %d 次，未启用电脑端 sysmon）" % len(stub_samples)]
+    mem_rows = []
+    for event, sample, step in stub_samples:
+        footprint = sample.get("footprint_bytes")
+        stamp = event.get("timestamp")
+        if isinstance(footprint, (int, float)) and footprint > 0:
+            mem_rows.append({"timestamp": stamp or "", "physFootprint": footprint, "step": step})
+    if mem_rows:
+        peak = max(mem_rows, key=lambda row: row["physFootprint"])
+        lines.append("内存峰值 %.1f MiB，%s，%s" % (
+            peak["physFootprint"] / MB,
+            local_time(peak["timestamp"]),
+            step_label(peak["step"]),
+        ))
+        start_mb = mem_rows[0]["physFootprint"] / MB
+        end_mb = mem_rows[-1]["physFootprint"] / MB
+        peak_mb = peak["physFootprint"] / MB
+        timed = [row for row in mem_rows if parse_time(row["timestamp"]) is not None]
+        span = launch_seconds(timed) if len(timed) >= 2 else 0
+        trend = "起 %.1f MiB  止 %.1f MiB  峰 %.1f MiB" % (start_mb, end_mb, peak_mb)
+        if span >= SLOPE_SECONDS:
+            trend += "  斜率 %+.1f MiB/分钟（%d 秒）" % (slope_per_minute(timed, "physFootprint") / MB, span)
+        lines.append("内存变化：" + trend)
+    cpus = [sample["cpu_percent"] for _, sample, _ in stub_samples if isinstance(sample.get("cpu_percent"), (int, float))]
+    threads = [sample["threads"] for _, sample, _ in stub_samples if isinstance(sample.get("threads"), (int, float))]
+    if cpus or threads:
+        parts = []
+        if cpus:
+            parts.append("CPU 均值 %.1f%%，峰值 %.1f%%" % (sum(cpus) / len(cpus), max(cpus)))
+        if threads:
+            parts.append("线程峰值 %d" % max(threads))
+        lines.append("进程资源：" + "，".join(parts))
+    fps_vals = [sample["fps"] for _, sample, _ in stub_samples if isinstance(sample.get("fps"), (int, float)) and sample["fps"] > 0]
+    low_frames = sum(int(sample.get("low_fps_frames") or 0) for _, sample, _ in stub_samples)
+    if fps_vals:
+        lines.append("FPS（插桩）：均值 %.1f，最低 %.1f，低帧（<%d FPS）%d 帧（%d 次采样）" % (
+            sum(fps_vals) / len(fps_vals), min(fps_vals), LOW_FPS, low_frames, len(fps_vals)))
+    return lines
 
 
 def perf_report_line(out):
@@ -457,12 +575,24 @@ def perf_report_line(out):
 
 
 def first_time(rows, pid):
-    return min(parse_time(row["timestamp"]) for row in rows if row.get("pid") == pid)
+    moments = []
+    for row in rows:
+        if row.get("pid") != pid:
+            continue
+        moment = parse_time(row["timestamp"])
+        if moment is not None:
+            moments.append(moment)
+    if not moments:
+        return datetime.datetime.max.replace(tzinfo=datetime.timezone.utc)
+    return min(moments)
 
 
 def step_text(steps, when):
-    before = [step for step in steps if when is not None and step[0] <= when]
-    return step_label(before[-1] if before else None)
+    if when is None or not steps:
+        return step_label(None)
+    times = [step[0] for step in steps]
+    pos = bisect.bisect_right(times, when) - 1
+    return step_label(steps[pos] if pos >= 0 else None)
 
 
 def step_label(step):
@@ -485,7 +615,13 @@ def launch_text(rows):
 def slope_per_minute(rows, key):
     """Least-squares growth of key per minute over the samples that carry it."""
     start = parse_time(rows[0]["timestamp"])
-    points = [((parse_time(row["timestamp"]) - start).total_seconds() / 60.0, row[key]) for row in rows if isinstance(row.get(key), (int, float))]
+    points = []
+    if start is not None:
+        for row in rows:
+            value = row.get(key)
+            moment = parse_time(row["timestamp"])
+            if isinstance(value, (int, float)) and moment is not None:
+                points.append(((moment - start).total_seconds() / 60.0, value))
     if len(points) < 2:
         return 0
     mean_x = sum(x for x, _ in points) / len(points)
@@ -513,15 +649,30 @@ def resource_text(rows):
 
 def step_growth(rows, steps):
     """Footprint change across each step, from the last sample before it starts to the last sample before the next starts, same process only."""
-    times = [parse_time(row["timestamp"]) for row in rows]
+    valid_times = []
+    valid_indices = []
+    for i, row in enumerate(rows):
+        when = parse_time(row["timestamp"])
+        if when is not None:
+            valid_times.append(when)
+            valid_indices.append(i)
+    if not valid_times:
+        return []
+    last_time = valid_times[-1]
     growth = []
     for index, (start, number, text) in enumerate(steps):
-        end = steps[index + 1][0] if index + 1 < len(steps) else times[-1]
-        before = [i for i, when in enumerate(times) if when <= start]
-        after = [i for i, when in enumerate(times) if when <= end]
-        if not before or not after or rows[before[-1]].get("pid") != rows[after[-1]].get("pid"):
+        end = steps[index + 1][0] if index + 1 < len(steps) else last_time
+        if end is None:
             continue
-        delta = rows[after[-1]]["physFootprint"] - rows[before[-1]]["physFootprint"]
+        b_pos = bisect.bisect_right(valid_times, start) - 1
+        a_pos = bisect.bisect_right(valid_times, end) - 1
+        if b_pos < 0 or a_pos < 0:
+            continue
+        b_idx = valid_indices[b_pos]
+        a_idx = valid_indices[a_pos]
+        if rows[b_idx].get("pid") != rows[a_idx].get("pid"):
+            continue
+        delta = rows[a_idx]["physFootprint"] - rows[b_idx]["physFootprint"]
         if delta > 0:
             growth.append((delta, number, text))
     growth.sort(key=lambda row: -row[0])
@@ -548,8 +699,9 @@ def guard(command, stamp=False):
                 child.kill()
 
     threading.Thread(target=end_on_close, daemon=True).start()
-    if stamp:
-        for raw in child.stdout:
+    stream = child.stdout
+    if stamp and stream is not None:
+        for raw in stream:
             text = raw.decode("utf-8", "replace").strip()
             if not text:
                 continue

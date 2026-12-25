@@ -1,0 +1,9 @@
+{
+  "name": "ad-heavy",
+  "description": "30-minute heavy-ad & interstitial escape regression suite.",
+  "apps": [
+    {"bundle_id": "com.puzzle.merge.fruits.watermelon.drop", "duration": 10, "perf": true, "shots": "change"},
+    {"bundle_id": "com.kayac.ball-run", "duration": 10, "perf": true, "shots": "change"},
+    {"bundle_id": "com.oakever.meowdoku", "duration": 10, "perf": true, "shots": "change"}
+  ]
+}

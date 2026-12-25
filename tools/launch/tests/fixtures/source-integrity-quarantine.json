@@ -1,0 +1,208 @@
+{
+  "provenance": "host constructed normalized contract, not historical device evidence",
+  "records": [
+    {
+      "kind": "trace_header",
+      "payload": {
+        "scope": "normalized_inputs",
+        "taskID": "run_20261101_183935",
+        "trace_version": 1
+      },
+      "sequence": 1,
+      "task_id": "run_20261101_183935",
+      "trace_version": 1,
+      "uptime": 580950.1030080417
+    },
+    {
+      "kind": "event",
+      "payload": {
+        "event_type": "task_start",
+        "allows_restart": false,
+        "uptime": 200
+      },
+      "uptime": 200,
+      "task_id": "run_20261101_183935",
+      "trace_version": 1,
+      "sequence": 2
+    },
+    {
+      "kind": "step",
+      "payload": {
+        "component": "overlay"
+      },
+      "sequence": 3,
+      "task_id": "run_20261101_183935",
+      "trace_version": 1,
+      "uptime": 200
+    },
+    {
+      "kind": "capture_begin",
+      "payload": {
+        "observation_id": "host-frame-1"
+      },
+      "sequence": 4,
+      "task_id": "run_20261101_183935",
+      "trace_version": 1,
+      "uptime": 200
+    },
+    {
+      "kind": "frame",
+      "payload": {
+        "frame": {
+          "activity": "Peregrine.SystemPhotosPicker",
+          "captureStartedAt": 200,
+          "complete": true,
+          "correctionDone": false,
+          "fingerprint": "0000000000000065",
+          "hierarchyInspected": true,
+          "hierarchyUnread": true,
+          "nodes": [],
+          "observationID": "host-frame-1",
+          "outside": false,
+          "pixelNodes": null,
+          "pixelSize": [
+            1170,
+            2532
+          ],
+          "screenSize": [
+            390,
+            844
+          ],
+          "source": "stub",
+          "usePoints": true,
+          "treeIntegrity": {
+            "version": 1,
+            "scope": "parsed_tree",
+            "status": "invalid",
+            "rejected_subtrees": 1,
+            "reasons": {
+              "visibility": 1
+            }
+          }
+        },
+        "stage": "capture_end"
+      },
+      "sequence": 5,
+      "task_id": "run_20261101_183935",
+      "trace_version": 1,
+      "uptime": 200
+    },
+    {
+      "kind": "execution_input",
+      "payload": {
+        "allows_restart": false,
+        "execution_id": "host-cover-return",
+        "frame": {
+          "activity": null,
+          "captureStartedAt": 0,
+          "complete": true,
+          "correctionDone": false,
+          "fingerprint": "0000000000000000",
+          "hierarchyInspected": false,
+          "hierarchyUnread": false,
+          "nodes": [],
+          "observationID": null,
+          "outside": false,
+          "pixelNodes": null,
+          "pixelSize": [
+            0,
+            0
+          ],
+          "screenSize": [
+            390,
+            844
+          ],
+          "source": "execution_request",
+          "usePoints": false,
+          "treeIntegrity": {
+            "version": 1,
+            "scope": "parsed_tree",
+            "status": "invalid",
+            "rejected_subtrees": 1,
+            "reasons": {
+              "visibility": 1
+            }
+          }
+        },
+        "operate": {
+          "act": "CLICK_TEXT",
+          "aid": "visibility",
+          "exactTarget": false,
+          "name": "Button",
+          "path": null,
+          "pos": [
+            38,
+            84,
+            1,
+            1
+          ],
+          "present": true,
+          "queryIdentifier": null,
+          "queryText": "Primary",
+          "recoverySource": null,
+          "restartID": null,
+          "restartSource": null,
+          "sid": "",
+          "text": "Cancel",
+          "throttle": 0,
+          "waitTime": 0
+        },
+        "protected": true,
+        "resolve_element": true,
+        "scene": "source_tree_invalid",
+        "timeout_ms": 8000
+      },
+      "sequence": 6,
+      "task_id": "run_20261101_183935",
+      "trace_version": 1,
+      "uptime": 200
+    },
+    {
+      "kind": "execution_result",
+      "payload": {
+        "execution_id": "host-cover-return",
+        "operate": {
+          "act": "CLICK_TEXT",
+          "aid": "visibility",
+          "exactTarget": false,
+          "name": "Button",
+          "path": null,
+          "pos": [
+            38,
+            84,
+            1,
+            1
+          ],
+          "present": true,
+          "queryIdentifier": null,
+          "queryText": "Primary",
+          "recoverySource": null,
+          "restartID": null,
+          "restartSource": null,
+          "sid": "",
+          "text": "Cancel",
+          "throttle": 0,
+          "waitTime": 0
+        },
+        "result": 3,
+        "result_name": "skipped"
+      },
+      "sequence": 7,
+      "task_id": "run_20261101_183935",
+      "trace_version": 1,
+      "uptime": 200
+    },
+    {
+      "kind": "trace_end",
+      "payload": {
+        "complete": true,
+        "rejected_records": 0,
+        "trace_version": 1
+      },
+      "sequence": 8,
+      "task_id": "run_20261101_183935",
+      "trace_version": 1,
+      "uptime": 200
+    }
+  ]
+}

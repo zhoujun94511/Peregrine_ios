@@ -10,6 +10,6 @@ Pod::Spec.new do |s|
   s.ios.deployment_target = '12.0'
 
   s.vendored_frameworks = []
-  s.source_files = "peregrine-stub/*.{h,m,mm}"
-  s.dependency 'GCDWebServer', '~> 3.0'
+  s.source_files = "peregrine-stub/**/*.{h,m,mm}"
+  s.frameworks = 'Foundation', 'UIKit', 'QuartzCore'
 end

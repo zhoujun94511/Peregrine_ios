@@ -1,11 +1,29 @@
 #import "PGGestureMix.h"
 
-static double PGUnit(void)
+static uint64_t PGGestureSplitMix64(uint64_t *state)
 {
-    return (double)arc4random_uniform(10000) / 10000.0;
+    uint64_t z = (*state += 0x9e3779b97f4a7c15ULL);
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+    return z ^ (z >> 31);
 }
 
 @implementation PGGestureMix
+{
+    uint64_t _rngState;
+}
+
+- (void)setRandomSeed:(uint64_t)randomSeed
+{
+    _randomSeed = randomSeed;
+    _rngState = randomSeed;
+}
+
+- (double)nextUnit
+{
+    uint32_t sample = _randomSeed != 0 ? (uint32_t)(PGGestureSplitMix64(&_rngState) % 10000ULL) : arc4random_uniform(10000);
+    return (double)sample / 10000.0;
+}
 
 + (NSDictionary<NSString *, NSNumber *> *)defaultRatios
 {
@@ -53,7 +71,7 @@ static double PGUnit(void)
 
 - (NSString *)nextGesture
 {
-    double roll = PGUnit();
+    double roll = [self nextUnit];
     double cursor = 0;
     for(NSString *name in [PGGestureMix gestureOrder])
     {
@@ -68,7 +86,7 @@ static double PGUnit(void)
 
 - (NSString *)scrollAct
 {
-    double roll = PGUnit();
+    double roll = [self nextUnit];
     if(roll < 0.45)
     {
         return @"SWIPE_UP";
@@ -92,7 +110,7 @@ static double PGUnit(void)
     };
     if([gesture isEqualToString:@"PINCH"])
     {
-        operate.act = PGUnit() < 0.5 ? @"PINCH_OUT" : @"PINCH_IN";
+        operate.act = [self nextUnit] < 0.5 ? @"PINCH_OUT" : @"PINCH_IN";
     }
     else
     {
@@ -116,8 +134,8 @@ static double PGUnit(void)
     PGElementRect rect = operate.rect;
     double x = rect.left + rect.width / 2.0;
     double y = rect.top + rect.height / 2.0;
-    double dx = (PGUnit() - 0.5) * space.width * 0.6;
-    double dy = (PGUnit() - 0.5) * space.height * 0.4;
+    double dx = ([self nextUnit] - 0.5) * space.width * 0.6;
+    double dy = ([self nextUnit] - 0.5) * space.height * 0.4;
     double endX = MIN(MAX(x + dx, space.width * 0.05), space.width * 0.95);
     double endY = MIN(MAX(y + dy, space.height * 0.1), space.height * 0.9);
     operate.act = @"DRAG";

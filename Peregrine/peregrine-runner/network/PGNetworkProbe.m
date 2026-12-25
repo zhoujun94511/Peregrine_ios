@@ -100,7 +100,7 @@ static NSURL *PGProbeURL(NSString *urlString)
     }];
     [task resume];
     NSTimeInterval deadline = NSProcessInfo.processInfo.systemUptime + 15;
-    NSTimeInterval nextPromptCheck = 0;
+    NSTimeInterval nextPromptCheck = NSProcessInfo.processInfo.systemUptime + 0.5;
     while(NSProcessInfo.processInfo.systemUptime < deadline)
     {
         @synchronized(lock) { if(completed) break; }

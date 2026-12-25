@@ -6,7 +6,8 @@ NS_ASSUME_NONNULL_BEGIN
 // Finds the live XCTest element behind a node through the public element query.
 @interface PGElementQuery : NSObject
 + (nullable PGElementNode *)nodeForOperate:(PGOperate *)operate inNodes:(NSArray<PGElementNode *> *)nodes;
-// frame receives the element's current frame; nil when the element is gone or has no size.
++ (BOOL)requiresBindingForOperate:(PGOperate *)operate inNodes:(NSArray<PGElementNode *> *)nodes;
+// Compatibility facade for verified binding; frame is zero for rejected targets.
 + (nullable XCUIElement *)elementMatchingNode:(nullable PGElementNode *)node inApplication:(XCUIApplication *)application frame:(CGRect *)frame;
 @end
 

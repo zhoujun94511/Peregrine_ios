@@ -12,8 +12,12 @@ NS_ASSUME_NONNULL_BEGIN
 // Turns the current tree into one operate. The session loop does not choose inside itself.
 @interface PGOperateChoice : NSObject
 + (NSString *)activityInNodes:(NSArray<PGElementNode *> *)nodes;
-// Waits at most 5 seconds; an empty array means no tree this step.
-+ (NSArray *)treeFromClient:(PGStubClient *)client port:(NSInteger)port;
+// Waits at most 5 seconds. nil means no successful response; a received
+// empty array stays empty and must not stand in for a failed/unreceived read.
++ (nullable NSArray *)treeFromClient:(PGStubClient *)client port:(NSInteger)port;
+// Same as treeFromClient:port:, retrying once after a short backoff on stub
+// busy errors (-32000 / -32001) and reporting the final transport/RPC error.
++ (nullable NSArray *)treeFromClient:(PGStubClient *)client port:(NSInteger)port error:(NSError * _Nullable * _Nullable)outError;
 + (PGOperate *)operateForNodes:(NSArray<PGElementNode *> *)nodes
                           tree:(NSString *)treeText
                          cycle:(PGActionCycle *)cycle

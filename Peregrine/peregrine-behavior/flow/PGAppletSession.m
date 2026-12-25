@@ -6,6 +6,10 @@
 @property (nonatomic, assign, readwrite) BOOL entered;
 @property (nonatomic, assign, readwrite) NSInteger failures;
 @property (nonatomic, assign, readwrite) BOOL openAttempted;
+@property (nonatomic, copy) NSArray<NSURL *> *seedURLs;
+@property (nonatomic, assign) NSUInteger nextSeedIndex;
+@property (nonatomic, assign) NSTimeInterval seedInterval;
+@property (nonatomic, assign) NSTimeInterval lastSeedUptime;
 @end
 
 @implementation PGAppletSession
@@ -27,6 +31,64 @@
     {
         return nil;
     }
+    return url;
+}
+
++ (NSArray<NSURL *> *)parseSeedURLsFromString:(NSString *)raw
+{
+    if(raw.length == 0) return @[];
+    static NSSet<NSString *> *sBlockedSchemes = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        sBlockedSchemes = [NSSet setWithArray:@[
+            @"tel", @"telprompt", @"sms", @"mailto", @"facetime", @"facetime-audio",
+            @"itms", @"itms-apps", @"itms-appss", @"itms-services", @"prefs", @"app-settings"
+        ]];
+    });
+    NSMutableArray<NSURL *> *urls = [NSMutableArray array];
+    NSCharacterSet *seps = [NSCharacterSet characterSetWithCharactersInString:@"\r\n,"];
+    for(NSString *part in [raw componentsSeparatedByCharactersInSet:seps])
+    {
+        NSString *trimmed = [part stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if(trimmed.length == 0 || [trimmed hasPrefix:@"#"]) continue;
+        NSURL *url = [self openableURLFromSchema:trimmed];
+        if(url == nil) continue;
+        NSString *scheme = url.scheme.lowercaseString;
+        if([sBlockedSchemes containsObject:scheme]) continue;
+        [urls addObject:url];
+        if(urls.count >= 64) break;
+    }
+    return [urls copy];
+}
+
+- (void)configureSeedURLs:(NSArray<NSURL *> *)urls intervalSeconds:(NSTimeInterval)interval
+{
+    self.seedURLs = [urls copy] ?: @[];
+    self.nextSeedIndex = 0;
+    self.seedInterval = interval >= 15.0 ? interval : 90.0;
+    self.lastSeedUptime = 0;
+}
+
+- (NSURL *)nextDueSeedURLAtUptime:(NSTimeInterval)uptime
+{
+    if(self.seedURLs.count == 0 || self.nextSeedIndex >= self.seedURLs.count)
+    {
+        return nil;
+    }
+    if(self.lastSeedUptime <= 0)
+    {
+        // Defer first seed until after initial launch warmup (half interval, min 20s).
+        self.lastSeedUptime = uptime;
+        return nil;
+    }
+    NSTimeInterval threshold = self.nextSeedIndex == 0 ? MAX(20.0, self.seedInterval * 0.5) : self.seedInterval;
+    if(uptime - self.lastSeedUptime < threshold)
+    {
+        return nil;
+    }
+    NSURL *url = self.seedURLs[self.nextSeedIndex];
+    self.nextSeedIndex += 1;
+    self.lastSeedUptime = uptime;
     return url;
 }
 

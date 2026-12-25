@@ -2,6 +2,8 @@
 #import "PGBehavior.h"
 #import "PGCaseSchedule.h"
 #import "PGEventLog.h"
+#import "PGExecutionPolicy.h"
+#import "PGExecutionReceipt.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -14,7 +16,6 @@ typedef NS_ENUM(NSInteger, PGOperateResult) {
 
 // Performs one operate and writes its action events.
 @interface PGOperatePlayer : NSObject
-+ (BOOL)openURL:(NSURL *)url application:(XCUIApplication *)application;
 + (PGOperateResult)traceOperate:(PGOperate *)operate
                nodes:(NSArray<PGElementNode *> *)nodes
                inApp:(XCUIApplication *)application
@@ -22,7 +23,18 @@ typedef NS_ENUM(NSInteger, PGOperateResult) {
                  log:(PGEventLog *)log
        timeoutMillis:(NSInteger)timeoutMillis
      resolveElement:(BOOL)resolveElement
-              screen:(CGSize)screen;
+              screen:(CGSize)screen
+              policy:(PGExecutionPolicy *)policy;
++ (PGOperateResult)traceOperate:(PGOperate *)operate
+               nodes:(NSArray<PGElementNode *> *)nodes
+               inApp:(XCUIApplication *)application
+               cases:(PGCaseSchedule *)cases
+                 log:(PGEventLog *)log
+       timeoutMillis:(NSInteger)timeoutMillis
+     resolveElement:(BOOL)resolveElement
+              screen:(CGSize)screen
+              policy:(PGExecutionPolicy *)policy
+             receipt:(PGExecutionReceipt * _Nullable __autoreleasing * _Nullable)receipt;
 @end
 
 NS_ASSUME_NONNULL_END

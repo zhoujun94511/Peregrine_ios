@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# noinspection SpellCheckingInspection,GrazieInspection
 """Runs one Peregrine test through go-ios on a phone that already has the runner installed.
 
 Every PEREGRINE_* variable in this process's environment is handed to the runner. The runner's
@@ -7,6 +8,7 @@ like xcodebuild, exiting 0 or 65.
 """
 
 import argparse
+from collections import deque
 import json
 import os
 import re
@@ -26,9 +28,10 @@ FAILED_CODE = 65
 # Runner NSLog lines carry a full date; XCTest's own debug lines carry only the time of day.
 NSLOG_RE = re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+[+-]\d{4} ")
 XCTEST_RE = re.compile(r"^\d\d:\d\d:\d\d\.\d{3} ")
+# noinspection SpellCheckingInspection,GrazieInspection
 # go-ios before 1.1 prints the results as a Go struct instead of JSON.
 GO_CASE_RE = re.compile(
-    r"\{ClassName:(\S+) MethodName:(\S+) Status:(\S+) Err:\{Message:(.*?) File:\S* Line:\d+} Duration:(\S+)"
+    r"{ClassName:(\S+) MethodName:(\S+) Status:(\S+) Err:{Message:(.*?) File:\S* Line:\d+} Duration:(\S+)"
 )
 GO_DURATION_RE = re.compile(r"(\d+(?:\.\d+)?)(h|ms|us|µs|ns|m|s)")
 GO_UNITS = {"h": 3600, "m": 60, "s": 1, "ms": 1e-3, "us": 1e-6, "µs": 1e-6, "ns": 1e-9}
@@ -69,6 +72,7 @@ def emit(text):
     sys.stdout.flush()
 
 
+# noinspection SpellCheckingInspection,GrazieInspection
 class RunnerLog:
     """Follows the go-ios log file and keeps the runner's own lines."""
 
@@ -101,31 +105,20 @@ def prepare(udid):
     go = go_ios()
     ensure_tunnel(udid)
     os.makedirs(RUN_DIR, exist_ok=True)
-    image = [go, "image", "auto", "--basedir=%s" % DEVIMAGES_DIR, "--udid=%s" % udid]
-    if os.name == "nt":
-        image.extend(tunnel_info_args())
-        completed = subprocess.run(
-            image,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            encoding="utf-8",
-            errors="replace",
-            env=go_ios_env(),
-            creationflags=subprocess.CREATE_NO_WINDOW,
-            timeout=300,
-            check=False,
-        )
-    else:
-        completed = subprocess.run(
-            image,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            timeout=300,
-            check=False,
-        )
+    os.makedirs(DEVIMAGES_DIR, exist_ok=True)
+    completed = subprocess.run(
+        [go, "image", "auto", "--basedir=%s" % DEVIMAGES_DIR, "--udid=%s" % udid, *tunnel_info_args()],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=go_ios_env(),
+        timeout=300,
+        check=False,
+    )
     if completed.returncode != 0:
-        lines = (completed.stdout or "").strip().splitlines()
+        lines = completed.stdout.strip().splitlines()
         raise RuntimeError("挂载开发者磁盘映像失败：%s" % (lines[-1] if lines else completed.returncode))
     return go
 
@@ -140,22 +133,22 @@ def runtest_command(go, udid, test, log_path):
         "--test-to-run=%s" % TESTS[test].split("/", 1)[1],
         "--log-output=%s" % log_path,
         "--nojson",
+        *tunnel_info_args(),
     ]
-    if os.name == "nt":
-        command.extend(tunnel_info_args())
     bundle_id = os.environ.get("PEREGRINE_BUNDLEID", "")
     if bundle_id:
         command.append("--bundle-id=%s" % bundle_id)
     for key in sorted(os.environ):
-        if key.startswith("PEREGRINE_") and key != "PEREGRINE_BACKEND" and os.environ[key]:
+        if ((key.startswith("PEREGRINE_") and key != "PEREGRINE_BACKEND") or key in ("ACTION_TIMEOUT_MS", "SCENE_CALLBACK", "SCENE_CONFIG_URL")) and os.environ[key]:
             command.append("--env=%s=%s" % (key, os.environ[key]))
     return command
 
 
+# noinspection SpellCheckingInspection,GrazieInspection
 def report(output, code):
     """Prints the test case results go-ios returns and gives the exit code."""
     cases = parse_cases(output)
-    if not cases and code < 0:
+    if code < 0:
         emit("go-ios runtest stopped by signal %d\n** TEST INTERRUPTED **\n" % -code)
         return 128 - code
     if not cases:
@@ -169,12 +162,15 @@ def report(output, code):
         if case["message"]:
             emit("%s\n" % case["message"])
         passed = passed and case["status"] == "passed"
+    if code != 0:
+        emit("go-ios runtest exit %d\n** TEST FAILED **\n" % code)
+        return code
     emit("** TEST SUCCEEDED **\n" if passed else "** TEST FAILED **\n")
     return 0 if passed else FAILED_CODE
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("--udid", required=True)
     parser.add_argument("--test", choices=sorted(TESTS), default="explore")
     args = parser.parse_args()
@@ -188,43 +184,58 @@ def main():
     code = 1
     with tempfile.TemporaryDirectory() as scratch:
         log_path = os.path.join(scratch, "runner.log")
-        command = runtest_command(go, args.udid, args.test, log_path)
-        if os.name == "nt":
-            proc = subprocess.Popen(
-                command,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                encoding="utf-8",
-                errors="replace",
-                env=go_ios_env(),
-                creationflags=subprocess.CREATE_NO_WINDOW,
-            )
-        else:
-            proc = subprocess.Popen(
-                command,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                errors="replace",
-            )
+        proc = None
+        interrupted_signal = None
 
-        def forward(_signum, _frame):
+        def record_interrupt(signum, _frame):
+            nonlocal interrupted_signal
+            interrupted_signal = signum
+
+        def forward(signum, frame):
+            record_interrupt(signum, frame)
+            if proc is None:
+                return
+            # noinspection SpellCheckingInspection,GrazieInspection
             # go-ios ends the runner on the device when it is interrupted.
-            if os.name == "nt":
-                proc.terminate()
-            else:
-                proc.send_signal(signal.SIGINT)
+            try:
+                if os.name == "nt":
+                    proc.terminate()
+                else:
+                    proc.send_signal(signal.SIGINT)
+            except (ProcessLookupError, OSError):
+                pass
 
+        # noinspection SpellCheckingInspection,GrazieInspection
         # Ctrl+C and the launch page's stop reach go-ios through the shared process group.
-        for name in ("SIGINT", "SIGBREAK"):
+        for name in ("SIGINT", "SIGBREAK", "SIGTERM"):
             if hasattr(signal, name):
-                signal.signal(getattr(signal, name), lambda _signum, _frame: None)
-        signal.signal(signal.SIGTERM, forward)
+                signal.signal(getattr(signal, name), forward)
 
-        output = []
-        reader = threading.Thread(target=lambda: output.extend(line.rstrip("\n") for line in proc.stdout), daemon=True)
+        proc = subprocess.Popen(
+            runtest_command(go, args.udid, args.test, log_path),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=go_ios_env(),
+        )
+        if interrupted_signal is not None:
+            forward(interrupted_signal, None)
+
+        output = deque(maxlen=2000)
+        stream = proc.stdout
+        if stream is None:
+            raise RuntimeError("runtest 没有标准输出")
+
+        def consume(pipe):
+            if pipe is None:
+                return
+            for line in pipe:
+                output.append(line.rstrip("\n"))
+
+        reader = threading.Thread(target=consume, args=(stream,), daemon=True)
         reader.start()
         follower = RunnerLog(log_path)
         while proc.poll() is None:
@@ -232,7 +243,7 @@ def main():
             time.sleep(0.3)
         reader.join(5)
         follower.drain(final=True)
-        code = report(output, proc.returncode)
+        code = report(list(output), -interrupted_signal if interrupted_signal is not None else proc.returncode)
     return code
 
 

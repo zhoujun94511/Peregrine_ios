@@ -19,9 +19,22 @@ typedef NS_ENUM(NSInteger, PGStubTreeVerdict) {
 // reports another bundle or cannot provide app_info is not used.
 @interface PGStubWatch : NSObject
 @property (nonatomic, readonly) BOOL alive;
+@property (nonatomic, copy, readonly, nullable) NSString *targetVersion;
+// Cooldown between background reconnect probes after PGStubTreeLost (defaults to 30s).
+@property (nonatomic, assign) NSTimeInterval reconnectCooldownSeconds;
+// Selection/ownership facts only; capability declarations are not proof of a
+// particular installed binary or permission to act on any node.
+- (NSDictionary *)diagnostics;
 - (instancetype)initWithClient:(PGStubClient *)client port:(NSInteger)port bundleID:(NSString *)bundleID;
 - (BOOL)probeAtLaunch;
+// Short warmup probe after the runner restarts the target app so the first frame
+// does not burn empty-tree tolerance while the stub binds its loopback socket.
+- (BOOL)reprobeAfterRestart;
+// Bounded backoff reconnection after PGStubTreeLost; never probes outside a verified run.
+- (BOOL)attemptReconnectIfEligible;
 - (PGStubTreeVerdict)noteTree:(nullable NSArray *)tree;
+// Temporary busy responses (-32000/-32001) do not count toward empty-tree loss.
+- (PGStubTreeVerdict)noteTree:(nullable NSArray *)tree busy:(BOOL)busy;
 @end
 
 NS_ASSUME_NONNULL_END

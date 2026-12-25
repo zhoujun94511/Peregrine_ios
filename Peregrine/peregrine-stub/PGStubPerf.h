@@ -1,6 +1,12 @@
 #import <Foundation/Foundation.h>
+#import <time.h>
 
 NS_ASSUME_NONNULL_BEGIN
+
+static inline double PGStubPerfNow(void)
+{
+    return (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e9;
+}
 
 // Resource sample of the host app, answered off the main thread.
 // The main-thread watch starts at launch when the runner sets stubPerf=1, otherwise with the first
@@ -10,7 +16,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface PGStubPerf : NSObject
 + (instancetype)shared;
 - (void)startWatch;
-// {footprint_bytes, cpu_percent, threads, main_max_ms, main_slow, memory_warnings, thermal_state}
+// {footprint_bytes, cpu_percent, threads, main_max_ms, main_slow, memory_warnings, thermal_state, fps, low_fps_frames}
 // thermal_state is nominal, fair, serious or critical.
 - (NSDictionary *)sample;
 @end

@@ -16,16 +16,63 @@
     return @"";
 }
 
+static BOOL PGIsStubBusyError(NSError *error)
+{
+    return error != nil && [error.domain isEqualToString:@"PGStubClient"] &&
+           (error.code == -32000 || error.code == -32001);
+}
+
 + (NSArray *)treeFromClient:(PGStubClient *)client port:(NSInteger)port
 {
-    dispatch_semaphore_t gate = dispatch_semaphore_create(0);
-    __block NSArray *tree = nil;
-    [client fetchTreeOnPort:port completion:^(NSArray *result, NSError *error) {
-        tree = result;
-        dispatch_semaphore_signal(gate);
-    }];
-    dispatch_semaphore_wait(gate, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC));
-    return [tree isKindOfClass:[NSArray class]] ? tree : @[];
+    return [self treeFromClient:client port:port error:NULL];
+}
+
++ (NSArray *)treeFromClient:(PGStubClient *)client port:(NSInteger)port error:(NSError * _Nullable * _Nullable)outError
+{
+    NSError *lastError = nil;
+    for(NSInteger attempt = 0; attempt < 2; attempt++)
+    {
+        dispatch_semaphore_t gate = dispatch_semaphore_create(0);
+        NSLock *lock = [NSLock new];
+        __block NSArray *tree = nil;
+        __block NSError *attemptError = nil;
+        __block BOOL finished = NO;
+        [client fetchTreeOnPort:port completion:^(NSArray *result, NSError *error) {
+            [lock lock];
+            if(!finished)
+            {
+                if(error == nil && [result isKindOfClass:NSArray.class]) tree = result;
+                else attemptError = error;
+            }
+            [lock unlock];
+            dispatch_semaphore_signal(gate);
+        }];
+        BOOL received = dispatch_semaphore_wait(gate, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC)) == 0;
+        [lock lock];
+        finished = YES;
+        NSArray *receivedTree = received ? tree : nil;
+        NSError *receivedError = received ? attemptError : nil;
+        [lock unlock];
+        if(receivedTree != nil)
+        {
+            if(outError != NULL) *outError = nil;
+            return receivedTree;
+        }
+        lastError = receivedError;
+        if(PGIsStubBusyError(receivedError))
+        {
+            NSLog(@"stub tree busy on port %ld (%ld: %@)%@", (long)port, (long)receivedError.code,
+                  receivedError.localizedDescription ?: @"", attempt == 0 ? @", retrying once" : @"");
+            if(attempt == 0)
+            {
+                [NSThread sleepForTimeInterval:0.15];
+                continue;
+            }
+        }
+        break;
+    }
+    if(outError != NULL) *outError = lastError;
+    return nil;
 }
 
 + (PGOperate *)operateForNodes:(NSArray<PGElementNode *> *)nodes
@@ -48,7 +95,9 @@
     if(decision.kind == PGPreferenceDecisionCommand)
     {
         [model discardLatestOperate];
-        return [PGOperate operateFromCommand:decision.command] ?: [[PGOperate alloc] init];
+        PGOperate *command = [PGOperate operateFromCommand:decision.command] ?: [[PGOperate alloc] init];
+        command.restartSource = @"preference_command";
+        return command;
     }
     if(treeText.length < 20)
     {
@@ -89,7 +138,9 @@
     if(decision.kind == PGPreferenceDecisionCommand)
     {
         [model discardLatestOperate];
-        return [PGOperate operateFromCommand:decision.command] ?: [[PGOperate alloc] init];
+        PGOperate *command = [PGOperate operateFromCommand:decision.command] ?: [[PGOperate alloc] init];
+        command.restartSource = @"preference_command";
+        return command;
     }
     PGOperate *operate = [model operateForNodes:nodes activity:activity];
     return [PGScreenGrab scaleOperate:operate fromPixels:pixels toScreen:screen];

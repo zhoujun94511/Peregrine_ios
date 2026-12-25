@@ -16,6 +16,10 @@ NS_ASSUME_NONNULL_BEGIN
 + (PGGesture *)gestureForOperate:(PGOperate *)operate
                           inNodes:(NSArray<PGElementNode *> *)nodes
                            screen:(CGSize)screen;
++ (PGGesture *)gestureForOperate:(PGOperate *)operate
+                          inNodes:(NSArray<PGElementNode *> *)nodes
+                           screen:(CGSize)screen
+                   protectedScene:(BOOL)protectedScene;
 @end
 
 NS_ASSUME_NONNULL_END

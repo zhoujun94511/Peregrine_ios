@@ -51,11 +51,18 @@ PLIST="$RUNNER_APP/Info.plist"
 # The host app is already signed by the time this post-action runs, and a
 # scheme post-action does not receive CODE_SIGN_IDENTITY. Re-sign with the
 # identity already on the bundle. Simulator builds are ad-hoc ("-").
+if [ "${CODE_SIGNING_ALLOWED:-YES}" = "NO" ]; then
+    echo "embedded icon into $RUNNER_APP (code signing disabled)"
+    exit 0
+fi
 if [ -d "$RUNNER_APP/_CodeSignature" ]; then
     SIGN_INFO=$(codesign -dvv "$RUNNER_APP" 2>&1 || true)
     EXISTING_IDENT="${EXPANDED_CODE_SIGN_IDENTITY:-}"
     if [ -z "$EXISTING_IDENT" ]; then
         EXISTING_IDENT=$(awk -F'=' '/^Authority/ {print $2; exit}' <<< "$SIGN_INFO")
+    fi
+    if [ "${PLATFORM_NAME:-}" = "iphonesimulator" ] && [ "$EXISTING_IDENT" = "Software Signing" ]; then
+        EXISTING_IDENT="-"
     fi
     if [ -z "$EXISTING_IDENT" ] && grep -q '^Signature=adhoc' <<< "$SIGN_INFO"; then
         EXISTING_IDENT="-"

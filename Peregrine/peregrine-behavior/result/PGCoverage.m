@@ -23,14 +23,25 @@
     return (NSInteger)self.activities.count;
 }
 
+static const NSUInteger PGCoverageMaxDistinctActivities = 4096;
+
 - (void)recordActivity:(NSString *)activity
 {
     if(activity.length == 0)
     {
         return;
     }
+    if(self.visits[activity] != nil)
+    {
+        self.visits[activity] = @(self.visits[activity].integerValue + 1);
+        return;
+    }
+    if(self.activities.count >= PGCoverageMaxDistinctActivities)
+    {
+        return;
+    }
     [self.activities addObject:activity];
-    self.visits[activity] = @(self.visits[activity].integerValue + 1);
+    self.visits[activity] = @1;
 }
 
 - (NSString *)summary

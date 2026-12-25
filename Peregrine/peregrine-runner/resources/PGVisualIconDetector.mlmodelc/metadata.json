@@ -1,0 +1,121 @@
+[
+  {
+    "metadataOutputVersion" : "3.0",
+    "shortDescription" : "Peregrine Unified EfficientNet-B0-FPN128 (384x640 W8A16 INT8, 15 classes)",
+    "outputSchema" : [
+      {
+        "dataType" : "Float32",
+        "hasShapeFlexibility" : "1",
+        "isOptional" : "0",
+        "shapeFlexibility" : "0... × 16",
+        "shapeRange" : "[[0, -1], [16, 16]]",
+        "formattedType" : "MultiArray (Float32 0 × 16)",
+        "type" : "MultiArray",
+        "shape" : "[0, 16]",
+        "name" : "confidence",
+        "shortDescription" : ""
+      },
+      {
+        "dataType" : "Float32",
+        "hasShapeFlexibility" : "1",
+        "isOptional" : "0",
+        "shapeFlexibility" : "0... × 4",
+        "shapeRange" : "[[0, -1], [4, 4]]",
+        "formattedType" : "MultiArray (Float32 0 × 4)",
+        "type" : "MultiArray",
+        "shape" : "[0, 4]",
+        "name" : "coordinates",
+        "shortDescription" : ""
+      }
+    ],
+    "storagePrecision" : "Mixed (Float16, Int8)",
+    "modelParameters" : [
+
+    ],
+    "specificationVersion" : 7,
+    "mlProgramOperationTypeHistogram" : {
+      "Concat" : 3,
+      "Ios16.exp" : 2,
+      "Ios16.mul" : 30,
+      "Ios16.cast" : 3,
+      "SliceByIndex" : 7,
+      "Ios16.constexprAffineDequantize" : 91,
+      "Ios16.sub" : 5,
+      "Transpose" : 8,
+      "Stack" : 1,
+      "Ios16.sigmoid" : 17,
+      "Ios16.maxPool" : 1,
+      "Ios16.reduceMean" : 16,
+      "Ios16.add" : 17,
+      "Ios16.relu" : 32,
+      "UpsampleNearestNeighbor" : 2,
+      "Ios16.conv" : 126,
+      "Ios16.clip" : 9,
+      "Ios16.reshape" : 16,
+      "Ios16.silu" : 48
+    },
+    "computePrecision" : "Mixed (Float16, Float32, Int32)",
+    "isUpdatable" : "0",
+    "stateSchema" : [
+
+    ],
+    "availability" : {
+      "macOS" : "13.0",
+      "tvOS" : "16.0",
+      "visionOS" : "1.0",
+      "watchOS" : "9.0",
+      "iOS" : "16.0",
+      "macCatalyst" : "16.0"
+    },
+    "modelType" : {
+      "name" : "MLModelType_pipeline",
+      "structure" : [
+        {
+          "name" : "MLModelType_mlProgram"
+        },
+        {
+          "name" : "MLModelType_nonMaximumSuppression"
+        }
+      ]
+    },
+    "inputSchema" : [
+      {
+        "height" : "640",
+        "colorspace" : "RGB",
+        "isOptional" : "0",
+        "width" : "384",
+        "isColor" : "1",
+        "formattedType" : "Image (Color 384 × 640)",
+        "hasSizeFlexibility" : "0",
+        "type" : "Image",
+        "shortDescription" : "",
+        "name" : "image"
+      }
+    ],
+    "classLabels" : [
+      "button_text",
+      "icon_button",
+      "tab_item",
+      "list_card",
+      "text_input",
+      "toggle_switch",
+      "close_icon",
+      "skip_icon",
+      "back_icon",
+      "more_menu",
+      "play_pause",
+      "popup_modal",
+      "ad_badge",
+      "purchase_cta",
+      "destructive_icon",
+      "_pad_0"
+    ],
+    "generatedClassName" : "PGVisualIconDetector",
+    "userDefinedMetadata" : {
+      "taxonomy" : "v2",
+      "classes" : "button_text,icon_button,tab_item,list_card,text_input,toggle_switch,close_icon,skip_icon,back_icon,more_menu,play_pause,popup_modal,ad_badge,purchase_cta,destructive_icon",
+      "input_size" : "384x640"
+    },
+    "method" : "predict"
+  }
+]

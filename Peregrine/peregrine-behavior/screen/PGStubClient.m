@@ -15,7 +15,48 @@ static NSURLSession *PGStubSession(void)
     return session;
 }
 
+NSString * const PGStubClientErrorDomain = @"PGStubClient";
+NSString * const PGStubClientRPCErrorCodeKey = @"rpcCode";
+NSString * const PGStubClientRPCErrorMessageKey = @"rpcMessage";
+
 @implementation PGStubClient
+
++ (nullable NSError *)parseResponseData:(nullable NSData *)data
+                                   json:(NSDictionary * _Nullable * _Nullable)outJSON
+{
+    if(data.length < 10)
+    {
+        return [NSError errorWithDomain:PGStubClientErrorDomain code:1 userInfo:@{NSLocalizedDescriptionKey: @"empty or short stub response"}];
+    }
+    id json = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+    if(![json isKindOfClass:[NSDictionary class]])
+    {
+        return [NSError errorWithDomain:PGStubClientErrorDomain code:2 userInfo:@{NSLocalizedDescriptionKey: @"invalid json-rpc payload"}];
+    }
+    NSDictionary *dict = (NSDictionary *)json;
+    id rpcError = dict[@"error"];
+    if([rpcError isKindOfClass:[NSDictionary class]])
+    {
+        NSDictionary *errDict = (NSDictionary *)rpcError;
+        NSInteger rpcCode = [errDict[@"code"] isKindOfClass:[NSNumber class]] ? [errDict[@"code"] integerValue] : 2;
+        NSString *message = [errDict[@"message"] isKindOfClass:[NSString class]] ? errDict[@"message"] : @"json-rpc error";
+        NSDictionary *userInfo = @{
+            PGStubClientRPCErrorCodeKey: @(rpcCode),
+            PGStubClientRPCErrorMessageKey: message,
+            NSLocalizedDescriptionKey: message
+        };
+        return [NSError errorWithDomain:PGStubClientErrorDomain code:rpcCode userInfo:userInfo];
+    }
+    if(dict[@"result"] == nil)
+    {
+        return [NSError errorWithDomain:PGStubClientErrorDomain code:2 userInfo:@{NSLocalizedDescriptionKey: @"missing json-rpc result"}];
+    }
+    if(outJSON != NULL)
+    {
+        *outJSON = dict;
+    }
+    return nil;
+}
 
 - (void)postMethod:(NSString *)method
             params:(NSDictionary *)params
@@ -24,28 +65,34 @@ static NSURLSession *PGStubSession(void)
         completion:(void (^)(NSDictionary * _Nullable, NSError * _Nullable))completion
 {
     NSURL *url = [NSURL URLWithString:[NSString stringWithFormat:@"http://127.0.0.1:%ld/", (long)port]];
-    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
-    request.HTTPMethod = @"POST";
-    request.timeoutInterval = timeout;
-    [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
     NSDictionary *body = @{
         @"jsonrpc": @"2.0",
         @"id": @0,
         @"method": method ?: @"",
         @"params": params ?: @{}
     };
+    if(url == nil || ![NSJSONSerialization isValidJSONObject:body])
+    {
+        completion(nil, [NSError errorWithDomain:@"PGStubClient" code:-1 userInfo:@{NSLocalizedDescriptionKey: @"invalid_request"}]);
+        return;
+    }
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+    request.HTTPMethod = @"POST";
+    request.timeoutInterval = timeout;
+    [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
     request.HTTPBody = [NSJSONSerialization dataWithJSONObject:body options:0 error:nil];
     [[PGStubSession() dataTaskWithRequest:request
                                      completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-        if(error != nil || data.length < 10)
+        if(error != nil)
         {
-            completion(nil, error ?: [NSError errorWithDomain:@"PGStubClient" code:1 userInfo:nil]);
+            completion(nil, error);
             return;
         }
-        id json = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
-        if(![json isKindOfClass:[NSDictionary class]] || ((NSDictionary *)json)[@"result"] == nil)
+        NSDictionary *json = nil;
+        NSError *parseError = [PGStubClient parseResponseData:data json:&json];
+        if(parseError != nil)
         {
-            completion(nil, [NSError errorWithDomain:@"PGStubClient" code:2 userInfo:nil]);
+            completion(nil, parseError);
             return;
         }
         completion(json, nil);
@@ -85,10 +132,17 @@ static NSURLSession *PGStubSession(void)
     }];
 }
 
+- (void)fetchAppStateOnPort:(NSInteger)port completion:(void (^)(NSDictionary * _Nullable))completion
+{
+    [self postMethod:@"app_state" params:@{} port:port timeout:2 completion:^(NSDictionary *response, NSError *error) {
+        id result = response[@"result"];
+        completion([result isKindOfClass:[NSDictionary class]] ? result : nil);
+    }];
+}
+
 - (void)probeOnPort:(NSInteger)port completion:(void (^)(BOOL))completion
 {
-    // stub.m binds about 2 seconds after launch.
-    [self probeOnPort:port within:8 completion:completion];
+    [self probeOnPort:port within:6 completion:completion];
 }
 
 - (void)probeOnPort:(NSInteger)port within:(NSTimeInterval)seconds completion:(void (^)(BOOL))completion
@@ -110,7 +164,7 @@ static NSURLSession *PGStubSession(void)
             return;
         }
         __weak typeof(self) weakSelf = self;
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)), dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.2 * NSEC_PER_SEC)), dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
             PGStubClient *strongSelf = weakSelf;
             if(strongSelf == nil)
             {

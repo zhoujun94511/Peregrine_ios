@@ -26,7 +26,7 @@ DEVELOPMENT_TEAM=<Team ID> python3 tools/launch/server.py
 
 ### 命令行
 
-`tools/launch/cli.py` 提供与启动页相同的能力，二者共用 `tools/launch/core.py`。隧道和安装日志在 `tools/launch/.run/`。下载的依赖在 `tools/launch/.local/`，每一轮的运行日志和结果在 `tools/launch/.local/rounds/<轮次>/`。在仓库根目录执行：
+`tools/launch/cli.py` 提供与启动页相同的能力，二者共用 `tools/launch/core.py`。日志在 `tools/launch/.run/`，下载的依赖和每轮结果在 `tools/launch/.local/`。在仓库根目录执行：
 
 ```shell
 python3 tools/launch/cli.py install [--udid <UDID>] [--team <Team ID>]
@@ -50,7 +50,7 @@ python3 tools/launch/cli.py export [--run <时间戳>] [--out <路径>]
 | `check`   | 运行 `testPingNetwork`，日志与 `.xcresult` 存为 `check-<时间>`，不计入运行记录                                                                                                                                                                                           |
 | `stub`    | 检测被测应用是否接入插桩、数据端口是否由其应答，结论见下文「插桩」。可用时退出码为 0，否则为 1。模拟器跳过电脑侧探测，打印 `stub check skipped`，退出码为 0                                                                                                                                                            |
 | `pull`    | 从 Runner 临时目录拉回 `peregrine-events.jsonl`、`peregrine-coverage.txt`、`peregrine-applet.txt`、`peregrine-shots.zip`（开启步骤截图时才有），给了 `--bundle-id` 时再拉回该应用的复用文件；加 `--previous` 时改为拉回上一轮备份，不含复用文件。真机经 `devicectl` / `ios fsync`，模拟器经 `simctl get_app_container` |
-| `runs`    | 列出 `.local/rounds/` 里每一轮的时间戳和已有产物（log、xcresult、crash、device）                                                                                                                                                                                                    |
+| `runs`    | 列出 `.run/` 日志和 `.local/rounds/` 里每一轮的时间戳和已有产物（log、xcresult、crash、device）                                                                                                                                                                                                    |
 | `export`  | 把一轮的日志、`.xcresult`、崩溃报告和设备结果打成 `peregrine-run-<时间>.zip`，默认最近一轮                                                                                                                                                                                         |
 
 共同约定：
@@ -111,7 +111,7 @@ Peregrine 支持已连接、已解锁的 iPhone，也支持装有 Xcode 的 Mac 
 |----------------------------------------|---------------------------|-----------------------------------------------------------------------------|
 | 探索主循环（点击、手势、Home、重启）                   | 支持                        | 支持                                                                          |
 | `screenshot` / `snapshot` / `combined` | 支持                        | 支持                                                                          |
-| 插桩控件树（目标内 `127.0.0.1`）                 | 支持                        | 支持。电脑侧 `iproxy` / `ios forward` 检测跳过，日志 `stub check skipped`，由 Runner 启动后探活 |
+| 插桩控件树（目标内 `127.0.0.1`）                 | 支持                        | 支持。电脑侧直接经本机 `127.0.0.1` 预检端口与能力，Runner 启动后继续探活与校验 |
 | 通信检查 `testPingNetwork`                 | 支持                        | 支持                                                                          |
 | 事件、覆盖、步骤截图的写入与拉回                       | `devicectl` / `ios fsync` | `simctl get_app_container`                                                  |
 | Runner 记录的疑似崩溃、动作超时                    | 支持                        | 支持                                                                          |
@@ -150,7 +150,7 @@ go-ios 方式与 Xcode 方式的差别：
 | 环节              | Xcode 方式                                                                                                                                                                                                | go-ios 方式                                                                                                                                                                            |
 |-----------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 运行测试            | `xcodebuild test`，每轮按需编译并安装 Runner                                                                                                                                                                      | `tools/launch/runtest.py` 调用 `ios runtest`，运行手机上已安装的 Runner                                                                                                                          |
-| 传给 Runner 的环境变量 | scheme 中映射的 `PEREGRINE_BUNDLEID`、`PEREGRINE_DURATION`、`PEREGRINE_THROTTLE`、`PEREGRINE_DATAPORT`、`PEREGRINE_LAUNCHENV`、`PEREGRINE_COMMAND_PORT`、`PEREGRINE_UI_SOURCE`、`PEREGRINE_SHOTS`、`PEREGRINE_PERF` | 当前进程中所有非空的 `PEREGRINE_` 变量                                                                                                                                                           |
+| 传给 Runner 的环境变量 | scheme 中映射的变量，完整名单见下文「环境变量」。启动页和 `cli.py` 还会把当前进程里的 `PEREGRINE_*` 写成对应的 `TEST_RUNNER_*` | 当前进程中所有非空的 `PEREGRINE_` 变量                                                                                                                                                           |
 | 日志              | `xcodebuild` 的输出，已滤去 XCTest 的活动记录                                                                                                                                                                       | Runner 的输出，已滤去 XCTest 自身的调试记录；结尾打印 `Test Case '-[PeregrineRunner <方法>]' passed/failed (<秒> seconds).` 与 `** TEST SUCCEEDED **` 或 `** TEST FAILED **`，中途终止时为 `** TEST INTERRUPTED **` |
 | 结果包             | `.xcresult`                                                                                                                                                                                             | 无                                                                                                                                                                                    |
 | 设备与应用列表         | 真机：`xctrace`、`ideviceinstaller`，型号取自 `devicectl`。模拟器：`simctl list devices booted`、`simctl listapps`                                                                                                     | `ios list`、`ios info`、`ios apps`，型号由 `tools/launch/models.py` 按型号标识对照。没有模拟器                                                                                                          |
@@ -203,8 +203,20 @@ scheme `PeregrineRunner` 中下列键的值为 `${PEREGRINE_*}`，因此启动 `
 | `PEREGRINE_SHOTS`            | 步骤截图：`off`（默认）、`change`（画面指纹变化时保存）、`all`（每步保存）                                                    | `change`                          |
 | `PEREGRINE_SHOTS_LIMIT`      | 目标上最多保留的截图张数，超出时删除最早的。默认 500                                                                      | `300`                             |
 | `PEREGRINE_PERF`             | 为 `1` 时开启插桩端资源采样，每步向插桩读取一次被测应用的资源数据，写入事件日志。默认关闭；未使用插桩时不生效。电脑端采样由启动页「资源采样」或 `cli.py run --perf` 开启 | `1`                               |
+| `PEREGRINE_OCR_FALLBACK`     | 按需 Apple Vision OCR 兜底开关：默认开启；设为 `0` / `off` 关闭                                                                  | `0`                               |
+| `PEREGRINE_VISUAL_FINGERPRINT` | 按需 Apple Vision 语义视觉指纹开关（零体积）：默认开启；设为 `0` / `off` 关闭                                                      | `0`                               |
+| `PEREGRINE_VISUAL_DETECTOR`  | 按需 CoreML 轻量 CNN 纯图标/广告关闭检测器开关（无 `.mlmodelc` 时自动降级 no-op）：默认开启；设为 `0` / `off` 关闭                         | `0`                               |
+| `PEREGRINE_VISUAL_MODEL_PATH` | 可选，指定编译好的 `PGVisualIconDetector.mlmodelc` 路径；未设置时自动查找 Runner 包内资源                                             | `/path/to/PGVisualIconDetector.mlmodelc` |
+| `PEREGRINE_IDLE_WAIT_SECONDS` | 普通步骤等待 XCTest 空闲的上限，秒。默认 2.0。`0` 表示不额外收紧。说明见 [执行等待](execution-wait-20261106.md) | `2.0` |
+| `PEREGRINE_PROTECTED_IDLE_WAIT_SECONDS` | 弹窗、付费墙等保护步骤的空闲等待上限，秒。默认 2.0 | `2.0` |
+| `PEREGRINE_OBSERVATION_TRACE` | 为 `1` 时写入观察追踪。默认关闭 | `1` |
+| `PEREGRINE_EXPLORATION_POLICY` | 设为 `primary_frontier` 时优先走主前沿动作。未设置时用默认策略 | `primary_frontier` |
+| `PEREGRINE_BLIND_GRID` | 盲点网格兜底开关：默认开启；设为 `0` / `off` 关闭 | `0` |
+| `PEREGRINE_INPUT_SEED` | 输入框候选文本的随机种子。默认 `20261209` | `20261209` |
+| `PEREGRINE_INPUT_CASES` | 每个输入框尝试的候选条数。默认 1，上限 18 | `3` |
+| `PEREGRINE_INPUT_MAX_LENGTH` | 单条输入的最大长度。默认 64，上限 256 | `64` |
 
-scheme 只包含 `PEREGRINE_BUNDLEID`、`PEREGRINE_DURATION`、`PEREGRINE_THROTTLE`、`PEREGRINE_DATAPORT`、`PEREGRINE_LAUNCHENV`、`PEREGRINE_UI_SOURCE`、`PEREGRINE_COMMAND_PORT`、`PEREGRINE_SHOTS`、`PEREGRINE_PERF`。其余变量在命令行加 `TEST_RUNNER_` 前缀传入，例如 `TEST_RUNNER_PEREGRINE_REQUIRE_INTERNET=1`。
+scheme 映射这些键：`PEREGRINE_BUNDLEID`、`PEREGRINE_DURATION`、`PEREGRINE_THROTTLE`、`PEREGRINE_DATAPORT`、`PEREGRINE_LAUNCHENV`、`PEREGRINE_UI_SOURCE`、`PEREGRINE_COMMAND_PORT`、`PEREGRINE_SHOTS`、`PEREGRINE_PERF`、`PEREGRINE_OBSERVATION_TRACE`、`PEREGRINE_IDLE_WAIT_SECONDS`、`PEREGRINE_PROTECTED_IDLE_WAIT_SECONDS`、`PEREGRINE_EXPLORATION_POLICY`、`PEREGRINE_OCR_FALLBACK`、`PEREGRINE_BLIND_GRID`、`PEREGRINE_INPUT_SEED`、`PEREGRINE_INPUT_CASES`、`PEREGRINE_INPUT_MAX_LENGTH`、`ACTION_TIMEOUT_MS`。其余变量在直接跑 `xcodebuild` 时加 `TEST_RUNNER_` 前缀传入，例如 `TEST_RUNNER_PEREGRINE_REQUIRE_INTERNET=1`。启动页和 `cli.py` 会把当前进程里的 `PEREGRINE_*` 同时写成对应的 `TEST_RUNNER_*`。
 
 ## 配置文件
 
@@ -215,16 +227,23 @@ scheme 只包含 `PEREGRINE_BUNDLEID`、`PEREGRINE_DURATION`、`PEREGRINE_THROTT
 | `testconfig.json`     | `SkipCheckBlock`、`SkipRestart`、`SkipHome`、`GestureRatio`                                                                                    |
 | `setting.json`        | `channel`，仅写入日志                                                                                                                             |
 | `default.jsonsetting` | `events`、`actions`、`sequences`                                                                                                              |
-| `appconfig.json`      | `cases`、`sceneLimit`、`sceneLimits`、`sceneCallback`、`applet.schema`、`excludeRects`、`excludeElements`、`sceneConfigURL`。包内默认文件为空对象，上述字段均按未设置处理 |
+| `appconfig.json`      | `cases`、`sceneLimit`、`sceneLimits`、`sceneCallback`、`applet.schema`、`excludeRects`、`excludeElements`、`sceneConfigURL`。包内默认仅设置调试浮窗标识 `BCDebuggerLogo`、`BCTrackingDebuggerTracking` 的 `excludeElements`，其他字段按未设置处理 |
 
 动作 JSON 的常用字段为 `act`、`pos`、`id`、`text`、`path`、`duration`、`throttle`。此处的 `duration` 与 `throttle` 属于单条动作，不是上表中的启动参数。
 
 - `TYPE` 的 `text` 是要输入的内容，不用于查找控件。带 `id` 或 `pos` 时先点击目标再输入，否则输入到当前焦点。
 - `CLICK_TEXT`、`CLICK_ID` 按控件文字或 accessibility identifier 查找目标。截图与 `combined` 模式下改为读取一次系统界面快照来查找；找不到时跳过，日志打印 `target not found`。
 - `SCHEMA` 与 `applet.schema` 通过 URL scheme 打开页面，需要 iOS 16.4 及以上。
+- 默认排除 `BCDebuggerLogo`、`BCTrackingDebuggerTracking` 两个通用 SDK 调试入口，匹配完整控件标识或文字，不按 App 名称判断。共享快照、点击校正和像素候选均遵守排除规则；自定义 `appconfig.json` 覆盖包内配置时，需保留需要的 `excludeElements`。
+- 嵌入在 App 内的 App Store 评分框若没有暴露为 Alert/Sheet，由独立评分规则识别：同时出现 App Store 文案和至少三个带数字的星级按钮时，只尝试完整匹配的多语言“以后/取消”按钮及有界退出恢复，不选择星级，不作为任务表单探索。`review_prompt` 事件记录 `close/wait/back/restart`，不能把发出退出命令算作已关闭。
+- 冷启动及实际重启后，若本步可读界面只有图片、静态文字和容器，最多等待 15 秒再进入普通探索/停滞恢复；出现业务控件立即结束等待。未知层级不视为就绪，动画和页面名变化不重置期限。特殊场景、显式命令和计划动作保持优先；`startup_readiness` 事件记录 `waiting/controls_visible/expired`，只表示控件观察，不代表业务加载成功。
+- 自绘按钮若只暴露为 `StaticText`，用本步截图在该文字边界内核对大面积平整填充及周围对比；满足按钮尺寸和视觉条件后才补充可交互标记，保留原类型、身份和位置。无截图、位置不匹配、普通标题、纹理图片及购买/安装/破坏性短语不走此兜底。仍须通过特殊场景 gate 和连续两次目标准备确认；`visual_control_evidence.promoted` 统计本次快照补充的节点数，不是独立按钮数或点击成功数。
+- 任务词库识别要求紧凑的文字控件组合，图片资源的短名称、大型导航卡片及搜索建议不单独触发表单退出。真实词库仍走原有一次填写与有限退出阶梯。
+- 大图预览仅关闭或返回。带黑边的预览可由大图、底部页码和顶部明确关闭按钮共同识别；分享、保存及底部翻页返回按钮不作为关闭目标。纯截图首帧也使用本步共享语义，指纹相同不复用旧预览树。有限恢复后仍未退出时保持保护，需两次有效业务观察才放回普通探索；`image_preview` 记录 `detected/close/back/foreground/holding/exited`。
+- 外跳冷却、目标 App AX 不可读有界重启恢复、动态倒计时标题去噪、按需 Vision/CoreML 视觉兜底与离线模型训练流程，详见 [视觉增强检测、长时防卡死恢复与离线 CoreML 模型训练指南](visual-icon-detector-and-recovery-guide.md)。
 - `excludeRects` 按截图像素坐标排除固定区域，适用于位置不变的控件。可拖动的悬浮控件（如调试悬浮按钮）改用 `excludeElements`，写控件的 accessibility identifier 或文字，例如 `"excludeElements": ["BCDebuggerLogo"]`，须与控件的 identifier 或文字完全一致。每一步按该控件当前的位置，丢弃控件本身以及中心落在其范围内的候选目标；本步没有该控件时不排除任何区域。日志打印 `exclude elements covers <控件数> dropped <丢弃数>`。候选目标来自截图切分时（截图模式，以及 `combined` 模式未改用界面快照的步骤），每次切分多一次界面查询。
-- 画面停滞按画面指纹判断：连续 4 步停在同一画面时，依次尝试上滑、强制返回、重启应用（`SkipRestart` 为 true 时不重启），日志打印 `block recovery <动作>`。重启并离开该画面后，这一指纹冷却 60 步，期间不再上滑、强制返回或再次重启，日志打印 `block recovery cooldown <指纹> steps 60`。重启后画面没有离开，或全部尝试后画面仍未变化，日志打印 `block recovery gave up`，该画面在本轮不再触发恢复。按决策次数累计到 101 步的重启不进入这次冷却。
-- 页面停滞按探索状态判断，覆盖画面细节在变、但始终在少数几个页面之间来回的情况（例如图片查看页每次点击后图片位置略有变化）。最近 8 步没有发现新页面，且这 8 步只涉及不超过 3 个页面时，先连续 3 步避开这几个页面已试过的动作并随机选择目标，之后依次尝试边缘右滑返回、点击左上或右上角的小控件（关闭、返回按钮通常在此，没有时改为向下拖动）、从屏幕上部向下拖动（关闭弹出的页面）、重启应用，相邻两次尝试之间插入一步普通探索。进入新页面即停止升级。`SkipRestart` 为 true 时最后一步改为边缘右滑返回。日志打印 `cycle escape <back|corner|dismiss> <动作>` 与 `cycle escape restart`。这次重启真正执行后，仍落在同一组页面里的后续循环要等 60 步才再开一轮逃生，日志打印 `cycle escape cooldown steps 60`。决策满 101 步触发的重启不进入这次冷却。
+- 画面停滞按画面指纹判断：连续 4 步停在同一画面时，依次尝试上滑、强制返回、重启应用（`SkipRestart` 为 true 时不重启），日志打印 `block recovery <动作>`。全部尝试后画面仍未变化，日志打印 `block recovery gave up`，该画面在本轮不再触发恢复。
+- 页面停滞按探索状态判断，覆盖画面细节在变、但始终在少数几个页面之间来回的情况（例如图片查看页每次点击后图片位置略有变化）。最近 8 步没有发现新页面，且这 8 步只涉及不超过 3 个页面时，先连续 3 步避开这几个页面已试过的动作并随机选择目标，之后依次尝试边缘右滑返回、点击左上或右上角的小控件（关闭、返回按钮通常在此，没有时改为向下拖动）、从屏幕上部向下拖动（关闭弹出的页面）、重启应用，相邻两次尝试之间插入一步普通探索。进入新页面即停止升级。`SkipRestart` 为 true 时最后一步改为边缘右滑返回。日志打印 `cycle escape <back|corner|dismiss> <动作>` 与 `cycle escape restart`。
 - 相册选择器、分享面板等系统页面没有可用的控件信息，依次执行边缘右滑返回、从屏幕上部向下拖动，仍未离开时请求回到被测应用。日志打印 `outside <页面> step <次数> <back|dismiss|foreground>`。
 - 自动探索在点击之外按比例混入手势，比例由 `testconfig.json` 的 `GestureRatio` 设置，键与默认值为 `SWIPE` 0.10、`LONG_PRESS` 0.06、`DOUBLE_TAP` 0.03、`PINCH` 0.02、`DRAG` 0.02，表示每一步选用该手势的概率，其余步骤为点击。比例总和超过 1 时按比例缩放到总和为 1；某个键设为 0 即关闭该手势。`SWIPE` 与 `PINCH` 作用于屏幕中部（横向 10% 至 90%、纵向 20% 至 80%），滑动方向为上 45%、下 25%、左 15%、右 15%，捏合为放大、缩小各半。`LONG_PRESS`、`DOUBLE_TAP`、`DRAG` 作用于选中的目标，`DRAG` 从目标中心按住后拖到随机位置。选中的目标可滚动时改为滑动，是输入框时改为输入文字，不受该比例影响。
 - 截图切分按点数判断控件类型，同一套阈值适用于不同分辨率的设备。贴近屏幕边缘的区域与边框颜色不一致的区域不视为弹窗，避免把全屏页面的局部误判为弹窗、只在其中选择目标。
@@ -247,7 +266,7 @@ coverage written
 
 用于排查探索过程，默认关闭。启动页「步骤截图」、`cli.py run --shots` 或环境变量 `PEREGRINE_SHOTS` 设为 `change` 时，只在画面指纹与上一张不同时保存；设为 `all` 时每步保存。每张截图缩放到屏幕点数大小，存为 JPEG（约 30 至 50 KB），绿色框为该步的候选块，红色框为本步操作的目标，拖动画出路径，底部一行为步数、动作、节点来源和目标文字。文件名为 `<步数>-<动作>.jpg`，步数按实际执行的步骤计，`change` 模式下跳过的步骤不占文件但占步数。同一目录的 `index.jsonl` 每行对应一张截图，字段为 `step`、`file`、`time`（毫秒时间戳）、`act`、`target`（`[left, top, width, height]`，单位为点）、`text`、`source`、`activity`、`nodes`、`fingerprint`。
 
-截图先写在 Runner 临时目录的 `peregrine-shots/`，目标上最多保留 `PEREGRINE_SHOTS_LIMIT` 张（默认 500），超出时删除最早的，日志打印一次 `shots limit <张数> reached, oldest dropped`。测试结束时打包为 `peregrine-shots.zip` 并删除该目录，日志打印 `shots archive success <张数>`；打包失败时打印 `shots archive failed`，目录保留，Xcode 方式下照常拉回该目录。随后与其他结果文件一起拉回 `run-<时间>/device/`，并打入导出的 `peregrine-run-<时间>.zip`。
+截图先写在 Runner 临时目录的 `peregrine-shots/`，目标上最多保留 `PEREGRINE_SHOTS_LIMIT` 张（默认 500），超出时删除最早的，日志打印一次 `shots limit <张数> reached, oldest dropped`。测试结束时打包为 `peregrine-shots.zip` 并删除该目录，日志打印 `shots archive success <张数>`；打包失败时打印 `shots archive failed`，目录保留，Xcode 方式下照常拉回该目录。随后与其他结果文件一起拉回 `run-<时间>-device/`，并打入导出的 `peregrine-run-<时间>.zip`。
 
 开启截图后每步多一次缩放与 JPEG 编码；插桩模式下本步不截屏，开启截图后每步额外截屏一次。
 
@@ -291,13 +310,15 @@ crash report written <报告目录>/crash-report.md
 
 Objective-C、Swift 和 C/C++ 的崩溃都会被收集。识别的类型有未捕获的 Objective-C 异常（报告里带异常名和原因）、主动终止（abort、断言）、非法内存访问、Swift 运行时错误（数组越界单独标出；强制解包 nil、`fatalError`、`precondition` 在日志里无法区分，归为一类）、看门狗超时（启动或主线程卡住太久）、资源超限、受保护资源误用和内存超限。Swift 的错误文本（例如 `Unexpectedly found nil`）只写入设备系统日志，不在崩溃日志里，报告中以崩溃函数和函数内偏移定位；同一函数内不同位置的崩溃按偏移分开计数。栈帧能否显示函数名取决于被测应用的符号：自己编译的 Debug 包通常直接可读，商店包只显示偏移地址，需要用对应的 dSYM 符号化。系统写日志有几秒延迟，脚本默认先等 5 秒再拉取。
 
+新日志还可在报告中显示普通探索反馈：后续语义变化、执行后无进展、归因中断、过滤目标，以及目标局部稳定等待、通过和取消。三次确认无进展后先选择其他控件；输入状态变化后重新允许尝试。点坐标目标需连续两步局部稳定，在三次观察/三秒预算内确认，超出则取消，专用场景也会取消待执行计划。纯像素目标保留原有限尝试护栏，不把尝试次数当成确认无进展。等待预算不能强制中断 XCTest 内部同步调用；这些指标也不能直接证明业务成功或 App 卡死。旧日志缺失的指标不补零。
+
 ## 插桩
 
 若需读取被测应用自身的界面树，请按 [插桩接入](./插桩接入.md) 将 `peregrine-stub` 链接到被测应用，并设置 `PEREGRINE_DATAPORT`。日志为 `alive 1` 且界面来源为 `ui stub` 时，表示正在使用界面树。
 
 数据端口须与被测应用匹配。插桩在应用退到后台后仍监听端口，另一个接入插桩的应用留在后台时，会替被测应用应答同一端口。为此，真机上启动页与命令行在开跑前检测，Runner 在探活后核对；模拟器跳过电脑侧检测，由 Runner 启动后探活。
 
-真机上，启动页「检测」、`cli.py stub` 以及开跑前的检测经 `iproxy` 连到手机端口：先不带端口重启被测应用，此时端口仍有应答即为他人占用：应答方能报出 Bundle ID 时，经 `devicectl` 结束该应用的进程，端口释放后继续检测，提示末尾注明「已自动关闭原先占用该端口的 <Bundle ID>」；应答方为旧版插桩、无法确定是哪个应用，或结束进程失败时，结论为 `other`。再带端口重启，等待至多 8 秒，用 `app_info` 读取应答方的 Bundle ID。结论如下：
+真机上，启动页「检测」、`cli.py stub` 以及开跑前的检测经 `iproxy` / `go-ios forward` 连到手机端口（模拟器直接访问本机 `127.0.0.1:<端口>`）：先轻量检查端口是否已有进程应答；若已是目标应用直接返回并解析协议能力，若是其他应用则自动关闭占用方释放端口；若端口空闲则直接带 `stubPort` 单次启动被测应用，等待至多 8 秒并用 `app_info` 核对 Bundle ID 与 v2 能力。结论如下：
 
 | 结论       | 日志首行                                                                        | 本轮做法                           |
 |----------|-----------------------------------------------------------------------------|--------------------------------|
@@ -335,7 +356,7 @@ Runner 探活成功后再发 `app_info`：Bundle ID 与 `PEREGRINE_BUNDLEID` 一
 - pymobiledevice3 11.42.0 的 `notifications` 命令遇到无法转成 JSON 的通知内容（例如系统内存级别通知中的日期）会退出。使用自动安装的 pymobiledevice3 时，这类内容记为 `{"$repr": "<原始内容>"}`，采样不中断；用 `PYMOBILEDEVICE3` 指定的可执行文件不在虚拟环境中时无此处理，`notifications` 可能提前退出，见下文的提前退出提示。
 - Linux 与 Windows 上，iOS 17.0 至 17.3.1 需要以 root 或管理员身份另行运行 `pymobiledevice3 remote tunneld`；iOS 17.4 及以上无此要求。
 
-结果写入 `run-<时间>/device/`，随设备结果一起打包导出：
+结果写入 `run-<时间>-device/`，随设备结果一起打包导出：
 
 | 文件                   | 内容                                                                                                                                                                                                                                                    |
 |----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -372,7 +393,7 @@ Runner 探活成功后再发 `app_info`：Bundle ID 与 `PEREGRINE_BUNDLEID` 一
 
 #### 采样报告
 
-启动页或 `cli.py run --perf` 拉回设备结果后，把两路采样与事件日志的操作步骤按时间对齐，写入 `run-<时间>/device/perf-report.txt`，日志打印 `perf report success <路径>`；两路都没有样本时打印 `perf report skipped: no samples`。报告包括：
+启动页或 `cli.py run --perf` 拉回设备结果后，把两路采样与事件日志的操作步骤按时间对齐，写入 `run-<时间>-device/perf-report.txt`，日志打印 `perf report success <路径>`；两路都没有样本时打印 `perf report skipped: no samples`。报告包括：
 
 - 内存峰值及其时刻，以及峰值前最近执行的一步操作（电脑端）。
 - 每次启动（每个 `pid`）的起始、结束与峰值内存，以及按线性拟合算出的增长斜率（MiB/分钟）；持续不足 30 秒的启动不计斜率。斜率持续为正说明内存只涨不降，是排查泄漏的起点（电脑端）。
@@ -380,6 +401,7 @@ Runner 探活成功后再发 `app_info`：Bundle ID 与 `PEREGRINE_BUNDLEID` 一
 - 每次启动的文件数与 Mach 端口数起止值及斜率（个/分钟）、磁盘读写量、每秒唤醒次数；文件数或端口数持续上涨提示句柄泄漏（电脑端）。
 - 应用退到后台的次数，不含进程结束（电脑端）。
 - 系统内存级别通知的时刻、`code`、`pid`，以及其前最近执行的一步操作（电脑端）。
+- 纯插桩模式（无电脑端 `perf-process.jsonl`，例如模拟器或未安装 `pymobiledevice3`）同样会基于 `peregrine-events.jsonl` 中的插桩 `perf` 事件生成完整的 `perf-report.txt`（含内存峰值与斜率、CPU、FPS、主线程卡顿、内存警告与设备温度）。
 - 主线程卡顿（单次 250 毫秒及以上）、内存警告、`nominal` 以外的温度状态，以及各自之前最近执行的一步操作（插桩端）。
 
 插桩端的条目按事件日志中的先后顺序归到它之前的那一步，结果准确。电脑端的条目只能按时间对齐，而事件日志的时间精确到秒，同一秒内开始的多步操作会被归入其中最后一步，因此电脑端条目对应的步骤只作定位参考。

@@ -10,6 +10,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithPort:(NSInteger)port;
 - (BOOL)start;
 - (nullable NSDictionary *)takeCommand;
+// Removes and returns only the oldest command whose "act" (case-insensitive) is in `acts`; others stay queued.
+- (nullable NSDictionary *)takeCommandWithActs:(NSArray<NSString *> *)acts;
 - (void)stop;
 @end
 

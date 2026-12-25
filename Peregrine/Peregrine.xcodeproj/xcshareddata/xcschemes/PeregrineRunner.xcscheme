@@ -100,6 +100,56 @@
             value = "${PEREGRINE_PERF}"
             isEnabled = "YES">
          </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "PEREGRINE_OBSERVATION_TRACE"
+            value = "${PEREGRINE_OBSERVATION_TRACE}"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "PEREGRINE_IDLE_WAIT_SECONDS"
+            value = "${PEREGRINE_IDLE_WAIT_SECONDS}"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "PEREGRINE_PROTECTED_IDLE_WAIT_SECONDS"
+            value = "${PEREGRINE_PROTECTED_IDLE_WAIT_SECONDS}"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "PEREGRINE_EXPLORATION_POLICY"
+            value = "${PEREGRINE_EXPLORATION_POLICY}"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "PEREGRINE_OCR_FALLBACK"
+            value = "${PEREGRINE_OCR_FALLBACK}"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "PEREGRINE_BLIND_GRID"
+            value = "${PEREGRINE_BLIND_GRID}"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "PEREGRINE_INPUT_SEED"
+            value = "${PEREGRINE_INPUT_SEED}"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "PEREGRINE_INPUT_CASES"
+            value = "${PEREGRINE_INPUT_CASES}"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "PEREGRINE_INPUT_MAX_LENGTH"
+            value = "${PEREGRINE_INPUT_MAX_LENGTH}"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "ACTION_TIMEOUT_MS"
+            value = "${ACTION_TIMEOUT_MS}"
+            isEnabled = "YES">
+         </EnvironmentVariable>
       </EnvironmentVariables>
       <Testables>
          <TestableReference

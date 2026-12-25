@@ -20,7 +20,12 @@ Pod::Spec.new do |s|
   s.subspec 'peregrine-runner' do |ss|
     ss.source_files = "peregrine-runner/**/*.{h,m}"
     ss.dependency 'peregrine/peregrine-behavior'
-    ss.frameworks = 'XCTest', 'Network'
+    ss.frameworks = 'XCTest', 'Network', 'Vision', 'CoreML'
+    # Drop a promoted PGVisualIconDetector.mlmodelc into peregrine-runner/resources/ (see
+    # tools/vision/train_icon_detector.py --install-runner) and re-run `pod install`.
+    ss.resource_bundles = {
+      'PGVisualModel' => ['peregrine-runner/resources/*.mlmodelc']
+    }
     ss.pod_target_xcconfig = {
       'ENABLE_TESTING_SEARCH_PATHS' => 'YES',
       'FRAMEWORK_SEARCH_PATHS' => '$(inherited) "$(PLATFORM_DIR)/Developer/Library/Frameworks"'

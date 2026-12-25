@@ -1,55 +1,23 @@
 #import "PGImageGate.h"
 #import "PGSnapshotTree.h"
+#import "PGOverlayRules.h"
+#import "PGLexicon.h"
+#import "PGEventLog.h"
+#import "PGObservationTrace.h"
 
 static NSArray<NSString *> *PGImageWords(void)
 {
-    return @[
-        @"预览", @"大图", @"缩放", @"图片", @"相册",
-        @"preview", @"zoom", @"lightbox", @"gallery", @"photo viewer", @"qlpreview", @"imageviewer",
-        @"foto", @"galería", @"galeria", @"pré-visualização", @"pre-visualizacao", @"visualização", @"visualizacao",
-        @"aperçu", @"apercu", @"galerie", @"vorschau",
-        @"写真", @"アルバム", @"사진", @"갤러리", @"galleria",
-        @"фото", @"галерея", @"صورة", @"ألبوم", @"galeri",
-        @"ảnh", @"thư viện", @"รูปภาพ", @"फ़ोटो"
-    ];
+    return [PGLexicon.sharedLexicon gateWordsForSection:@"imageGate" key:@"previewWords"];
 }
 
 static NSArray<NSString *> *PGImageCloseWords(void)
 {
-    return @[
-        @"关闭", @"完成", @"返回", @"取消", @"收起",
-        @"close", @"done", @"back", @"cancel", @"dismiss",
-        @"cerrar", @"listo", @"volver", @"fechar", @"voltar", @"pronto",
-        @"fermer", @"retour", @"terminé", @"termine",
-        @"schließen", @"schliessen", @"zurück", @"zurueck", @"fertig",
-        @"閉じる", @"完了", @"戻る", @"닫기", @"완료", @"뒤로",
-        @"chiudi", @"fatto", @"indietro", @"закрыть", @"готово", @"назад",
-        @"إغلاق", @"رجوع", @"tutup", @"kembali", @"selesai",
-        @"kapat", @"geri", @"bitti", @"đóng", @"quay lại", @"xong",
-        @"ปิด", @"กลับ", @"เสร็จ", @"बंद", @"वापस",
-        @"×", @"✕", @"✖"
-    ];
+    return [PGLexicon.sharedLexicon gateWordsForSection:@"imageGate" key:@"closeWords"];
 }
 
 static NSArray<NSString *> *PGImageAvoidWords(void)
 {
-    return @[
-        @"分享", @"保存", @"删除", @"收藏", @"编辑", @"下载", @"发送",
-        @"share", @"save", @"delete", @"favorite", @"edit", @"download", @"send", @"like",
-        @"compartir", @"guardar", @"eliminar", @"borrar", @"descargar", @"favorito", @"editar", @"enviar",
-        @"compartilhar", @"salvar", @"excluir", @"baixar",
-        @"partager", @"enregistrer", @"supprimer", @"télécharger", @"telecharger",
-        @"teilen", @"speichern", @"löschen", @"loeschen", @"herunterladen",
-        @"共有", @"保存", @"削除", @"ダウンロード", @"공유", @"저장", @"삭제", @"다운로드",
-        @"condividi", @"salva", @"elimina", @"scarica",
-        @"поделиться", @"сохранить", @"удалить", @"скачать",
-        @"مشاركة", @"حفظ", @"حذف", @"تحميل",
-        @"bagikan", @"simpan", @"hapus", @"unduh",
-        @"paylaş", @"kaydet", @"sil", @"indir",
-        @"chia sẻ", @"lưu", @"xóa", @"tải",
-        @"แชร์", @"บันทึก", @"ลบ", @"ดาวน์โหลด",
-        @"साझा", @"सहेजें", @"हटाएं"
-    ];
+    return [PGLexicon.sharedLexicon gateWordsForSection:@"imageGate" key:@"avoidWords"];
 }
 
 @implementation PGImageGate
@@ -57,61 +25,163 @@ static NSArray<NSString *> *PGImageAvoidWords(void)
     uint64_t _fingerprint;
     NSInteger _repeats;
     NSInteger _streak;
-    BOOL _gaveUp;
-    NSArray<PGElementNode *> *_snapshotNodes;
-    uint64_t _snapshotFingerprint;
+    BOOL _active;
+    NSInteger _protectedSteps;
+    NSInteger _absent;
+    NSInteger _nonBusinessHoldSteps;
     NSInteger _snapshotSkip;
+}
+
+- (BOOL)protectingPreview { return _active; }
+
+- (BOOL)noteUnavailableObservation
+{
+    if(_active && ++_protectedSteps >= 12 && !_exhausted)
+    {
+        _exhausted = YES;
+        [self recordPhase:@"exhausted"];
+    }
+    return _exhausted;
 }
 
 - (PGOverlayDecision *)decisionForScreen:(PGStepScreen *)screen application:(XCUIApplication *)application
 {
+    [self.eventLog.observationTrace beginGate:@"image" screen:screen uptime:[self.eventLog currentUptime]];
+    PGOverlayDecision *decision = [self decideForScreen:screen application:application];
+    // Unknown/blank reads cannot confirm exit and cannot hold a known preview
+    // forever. This budget spans fingerprint/source changes and command failure.
+    if([self noteUnavailableObservation])
+    {
+        NSString *scene = decision.outcomeScene;
+        decision = [self holdDecision];
+        decision.outcomeScene = scene;
+    }
+    [self.eventLog.observationTrace endGate:decision screen:screen uptime:[self.eventLog currentUptime]];
+    return decision;
+}
+
+- (PGOverlayDecision *)decideForScreen:(PGStepScreen *)screen application:(XCUIApplication *)application
+{
     PGOverlayDecision *decision = [[PGOverlayDecision alloc] init];
     if(screen.fingerprint == 0)
     {
-        return decision;
+        _absent = 0;
+        return [self holdDecision];
     }
     if(screen.fingerprint != _fingerprint)
     {
         _fingerprint = screen.fingerprint;
         _repeats = 1;
-        _streak = 0;
-        _gaveUp = NO;
     }
     else
     {
         _repeats += 1;
     }
-    if(_gaveUp)
+    if(_active && screen.hierarchyUnread)
     {
-        return decision;
+        _absent = 0;
+        return [self holdDecision];
     }
     BOOL points = screen.usePoints;
     CGSize space = points ? screen.screenSize : screen.pixelSize;
     NSArray<PGElementNode *> *nodes = [PGElementNode flattenedNodes:screen.nodes];
-    BOOL sparse = _repeats >= 2 && nodes.count <= 2;
-    BOOL named = [self nodesNamedImage:nodes];
-    if(!sparse && !named && ![self nodesHaveText:nodes] && _repeats >= 2)
+    // The step owns snapshot reuse. A sampled fingerprint does not prove that
+    // the semantic hierarchy is unchanged, and the first pixel frame is gated.
+    if(!points)
     {
         nodes = [self snapshotNodesForScreen:screen application:application];
+        if(nodes.count == 0)
+        {
+            // A canvas/game whose AX tree is readable (or skipped via AX backoff) but empty has no image preview
+            // this gate could protect; holding here would swallow pixel-fallback steps. An active preview keeps its hold.
+            if(screen.pixelFallback && !_active && (screen.hierarchyInspected || screen.axSkipped) && !screen.hierarchyUnread)
+                return decision;
+            return [self holdDecision];
+        }
         points = YES;
         space = screen.screenSize;
-        named = [self nodesNamedImage:nodes];
     }
+    BOOL sparse = _repeats >= 2 && nodes.count <= 2;
+    BOOL named = [self nodesNamedImage:nodes];
     space = [self space:space coveringNodes:nodes];
-    if(!named && !sparse)
+    BOOL gallery = [self nodesHaveGalleryChrome:nodes space:space];
+    BOOL preview = gallery || ((named || sparse) && [self nodes:nodes inSpace:space lookLikeZoom:named]);
+    if(!preview)
     {
+        if(_active)
+        {
+            // Splash frames, empty/failed reads and preview chrome are not
+            // evidence that ordinary business exploration can resume.
+            BOOL hasBusiness = [self nodesHaveBusinessControls:nodes];
+            _absent = hasBusiness ? _absent + 1 : 0;
+            if(!hasBusiness && !_exhausted)
+            {
+                _nonBusinessHoldSteps += 1;
+                // A readable non-business frame that persists after our prior
+                // escape attempt (e.g. a loading/chrome-less viewer shell with
+                // only a "Save" control) should advance the escape ladder
+                // instead of holding silently until the 12-step cap exhausts
+                // without ever attempting restart.
+                if(_nonBusinessHoldSteps >= 2 && _streak < 4)
+                {
+                    _nonBusinessHoldSteps = 0;
+                    goto escalate_preview;
+                }
+            }
+            else
+            {
+                _nonBusinessHoldSteps = 0;
+            }
+            if(_absent < 2)
+            {
+                PGOverlayDecision *hold = [self holdDecision];
+                // Retain correlation only for the first readable business
+                // return confirmation, never a logo/blank transition frame.
+                hold.outcomeScene = _absent > 0 ? @"image_preview" : nil;
+                return hold;
+            }
+            [self recordPhase:@"exited"];
+        }
+        _active = NO;
+        _absent = 0;
+        _nonBusinessHoldSteps = 0;
+        _streak = 0;
+        _exhausted = NO;
+        _protectedSteps = 0;
         return decision;
     }
-    if(![self nodes:nodes inSpace:space lookLikeZoom:named])
+    if(!_active) [self recordPhase:@"detected"];
+    _nonBusinessHoldSteps = 0;
+escalate_preview:
+    decision.outcomeScene = @"image_preview";
+    _active = YES;
+    _absent = 0;
+    if(_exhausted)
     {
-        _streak = 0;
-        return decision;
+        PGOverlayDecision *hold = [self holdDecision];
+        hold.outcomeScene = @"image_preview";
+        return hold;
     }
     _streak += 1;
-    if(_streak >= 3)
+    if(_streak >= 4)
     {
-        _gaveUp = YES;
+        if(_streak == 4 && self.allowsRestart)
+        {
+            decision.action = PGOverlayActionOperate;
+            decision.operate = [PGOperate restartWithSource:@"image_preview_exhaustion"];
+            [self recordPhase:@"restart_requested"];
+            return decision;
+        }
+        _exhausted = YES;
+        [self recordPhase:@"exhausted"];
+        PGOverlayDecision *hold = [self holdDecision];
+        hold.outcomeScene = @"image_preview";
+        return hold;
+    }
+    if(_streak == 3)
+    {
         decision.action = PGOverlayActionForeground;
+        [self recordPhase:@"foreground"];
         NSLog(@"image zoom step %ld foreground", (long)_streak);
         return decision;
     }
@@ -119,6 +189,7 @@ static NSArray<NSString *> *PGImageAvoidWords(void)
     if(_streak == 2)
     {
         decision.operate = [self backOperate];
+        [self recordPhase:@"back"];
         NSLog(@"image zoom step %ld back repeat", (long)_streak);
         return decision;
     }
@@ -126,25 +197,80 @@ static NSArray<NSString *> *PGImageAvoidWords(void)
     if(close != nil)
     {
         decision.operate = [PGOperate clickOnNode:close];
+        [self recordPhase:@"close"];
         NSLog(@"image zoom step %ld close %@", (long)_streak, decision.operate.text ?: @"");
         return decision;
     }
     decision.operate = [self backOperate];
+    [self recordPhase:@"back"];
     NSLog(@"image zoom step %ld back no-close", (long)_streak);
     return decision;
 }
 
+- (void)recordPhase:(NSString *)phase
+{
+    [self.eventLog recordEventType:@"image_preview" fields:@{@"phase": phase}];
+}
+
+- (PGOverlayDecision *)holdDecision
+{
+    PGOverlayDecision *decision = [PGOverlayDecision new];
+    decision.action = PGOverlayActionOperate;
+    decision.operate = [PGOperate new];
+    decision.operate.act = @"";
+    return decision;
+}
+
+- (BOOL)nodesHaveGalleryChrome:(NSArray<PGElementNode *> *)nodes space:(CGSize)space
+{
+    if(space.width < 2 || space.height < 2) return NO;
+    BOOL largeImage = NO, counter = NO, topClose = NO;
+    static NSRegularExpression *pages;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        pages = [NSRegularExpression regularExpressionWithPattern:@"^\\s*\\d{1,4}\\s*[/／]\\s*\\d{1,4}\\s*$" options:0 error:NULL];
+    });
+    for(PGElementNode *node in nodes)
+    {
+        if(!node.visible || node.rect.width <= 0 || node.rect.height <= 0) continue;
+        CGRect r = [self rect:node.rect inSpace:space];
+        if([node.type.lowercaseString containsString:@"image"] && r.size.width >= 0.65 && r.size.width * r.size.height >= 0.20)
+            largeImage = YES;
+        if(CGRectGetMidY(r) >= 0.75)
+            for(NSString *field in @[node.label ?: @"", node.value ?: @""])
+                if([pages firstMatchInString:field options:0 range:NSMakeRange(0, field.length)] != nil) counter = YES;
+        NSString *text = [self textOfNode:node];
+        if(node.clickable && ![self nodeLooksLikeImage:node] && CGRectGetMidY(r) <= 0.28 &&
+           r.size.width <= 0.28 && r.size.height <= 0.18 && ![PGOverlayRules textIsBack:text] &&
+           ![self text:text hasAny:PGImageAvoidWords()] &&
+           ([self text:text hasAny:PGImageCloseWords()] || [self textIsMark:text])) topClose = YES;
+    }
+    // Once anchored, a temporarily missing page label cannot release a viewer
+    // whose large image and exit chrome are still present.
+    return largeImage && topClose && (counter || _active);
+}
+
+- (BOOL)nodesHaveBusinessControls:(NSArray<PGElementNode *> *)nodes
+{
+    NSInteger smallImages = 0;
+    for(PGElementNode *node in nodes)
+    {
+        if(!node.visible || (!node.clickable && !node.interactive && !node.scrollable)) continue;
+        NSString *text = [self textOfNode:node];
+        if([self text:text hasAny:PGImageAvoidWords()] || [self text:text hasAny:PGImageCloseWords()] || [self textIsMark:text]) continue;
+        if(![self nodeLooksLikeImage:node] && (![node.type isEqual:@"StaticText"] || (node.interactive && node.clickable))) return YES;
+        if([node.type isEqual:@"Image"] && node.rect.width <= 100 && node.rect.height <= 100 &&
+           (node.label.length > 0 || node.identifier.length > 0)) smallImages++;
+    }
+    return smallImages >= 2;
+}
+
 - (NSArray<PGElementNode *> *)snapshotNodesForScreen:(PGStepScreen *)screen application:(XCUIApplication *)application
 {
-    uint64_t fingerprint = screen.fingerprint;
     if(_snapshotSkip > 0)
     {
         _snapshotSkip -= 1;
         return @[];
-    }
-    if(_snapshotFingerprint == fingerprint && _snapshotNodes != nil)
-    {
-        return _snapshotNodes;
     }
     PGStepSnapshot *snapshot = [screen snapshotInApplication:application];
     if(snapshot.failure != nil)
@@ -166,9 +292,7 @@ static NSArray<NSString *> *PGImageAvoidWords(void)
     {
         return @[];
     }
-    _snapshotNodes = nodes ?: @[];
-    _snapshotFingerprint = fingerprint;
-    return _snapshotNodes;
+    return nodes ?: @[];
 }
 
 - (BOOL)nodes:(NSArray<PGElementNode *> *)nodes inSpace:(CGSize)space lookLikeZoom:(BOOL)named
@@ -255,23 +379,23 @@ static NSArray<NSString *> *PGImageAvoidWords(void)
             continue;
         }
         NSString *text = [self textOfNode:node];
-        if([self text:text hasAny:PGImageAvoidWords()])
+        if([self text:text hasAny:PGImageAvoidWords()] || [PGOverlayRules textIsShareEntry:text])
         {
             continue;
         }
         NSInteger score = 0;
+        // A footer's Back button may be the previous photo, not an exit.
+        CGRect normal = [self rect:node.rect inSpace:space];
+        if(CGRectGetMidY(normal) > 0.5 && [PGOverlayRules textIsBack:text]) continue;
         if([self text:text hasAny:PGImageCloseWords()] || [self textIsMark:text])
         {
             score = 100;
-        }
-        else if([self rectIsCorner:node.rect inSpace:space])
-        {
-            score = 80;
         }
         if(score == 0)
         {
             continue;
         }
+        if(CGRectGetMidY(normal) <= 0.28) score += 20;
         CGRect rect = [self rect:node.rect inSpace:space];
         if(rect.size.width > 0.28 || rect.size.height > 0.18)
         {
@@ -286,18 +410,6 @@ static NSArray<NSString *> *PGImageAvoidWords(void)
         }
     }
     return best;
-}
-
-- (BOOL)nodesHaveText:(NSArray<PGElementNode *> *)nodes
-{
-    for(PGElementNode *node in nodes)
-    {
-        if([self textOfNode:node].length > 0)
-        {
-            return YES;
-        }
-    }
-    return NO;
 }
 
 - (NSString *)textOfNode:(PGElementNode *)node
@@ -347,22 +459,6 @@ static NSArray<NSString *> *PGImageAvoidWords(void)
 - (CGRect)rect:(PGElementRect)rect inSpace:(CGSize)space
 {
     return CGRectMake(rect.left / space.width, rect.top / space.height, rect.width / space.width, rect.height / space.height);
-}
-
-- (BOOL)rectIsCorner:(PGElementRect)rect inSpace:(CGSize)space
-{
-    CGRect normal = [self rect:rect inSpace:space];
-    if(normal.size.width <= 0 || normal.size.height <= 0 || normal.size.width > 0.28 || normal.size.height > 0.18)
-    {
-        return NO;
-    }
-    CGFloat midX = CGRectGetMidX(normal);
-    CGFloat midY = CGRectGetMidY(normal);
-    BOOL top = midY <= 0.28;
-    BOOL bottom = midY >= 0.72;
-    BOOL left = midX <= 0.30;
-    BOOL right = midX >= 0.70;
-    return (top || bottom) && (left || right);
 }
 
 - (CGSize)space:(CGSize)space coveringNodes:(NSArray<PGElementNode *> *)nodes

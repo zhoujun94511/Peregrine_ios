@@ -10,6 +10,7 @@
 		4473C73D266CD9FD00843097 /* PeregrineRunner.m in Sources */ = {isa = PBXBuildFile; fileRef = 4473C73C266CD9FD00843097 /* PeregrineRunner.m */; };
 		A7E4B1C1266CD9FD00843002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A7E4B1C0266CD9FD00843001 /* Assets.xcassets */; };
 		A8089DF75B42ABC48CA6D17F /* libPods-peregrine_stub.a in Frameworks */ = {isa = PBXBuildFile; fileRef = B0B358089D0512B5E919C751 /* libPods-peregrine_stub.a */; };
+		B17D1A020000000000000003 /* PGLiveTargetBindingTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B17D1A020000000000000002 /* PGLiveTargetBindingTests.m */; };
 		DFABA2CB18DD202073C1FC70 /* libPods-PeregrineRunner.a in Frameworks */ = {isa = PBXBuildFile; fileRef = C8120BE978C58C7840BC5A3A /* libPods-PeregrineRunner.a */; };
 /* End PBXBuildFile section */
 
@@ -23,6 +24,8 @@
 		75D7C3CD602D6B0DEA8716F7 /* Pods-PeregrineRunner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PeregrineRunner.release.xcconfig"; path = "Target Support Files/Pods-PeregrineRunner/Pods-PeregrineRunner.release.xcconfig"; sourceTree = "<group>"; };
 		A7E4B1C0266CD9FD00843001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B0B358089D0512B5E919C751 /* libPods-peregrine_stub.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-peregrine_stub.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B17D1A020000000000000001 /* PGLiveTargetBindingTests.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PGLiveTargetBindingTests.h; sourceTree = "<group>"; };
+		B17D1A020000000000000002 /* PGLiveTargetBindingTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PGLiveTargetBindingTests.m; sourceTree = "<group>"; };
 		C8120BE978C58C7840BC5A3A /* libPods-PeregrineRunner.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-PeregrineRunner.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F58BDF740880FDD96BB37D7F /* Pods-PeregrineRunner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PeregrineRunner.debug.xcconfig"; path = "Target Support Files/Pods-PeregrineRunner/Pods-PeregrineRunner.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -70,6 +73,8 @@
 			isa = PBXGroup;
 			children = (
 				4473C73C266CD9FD00843097 /* PeregrineRunner.m */,
+				B17D1A020000000000000001 /* PGLiveTargetBindingTests.h */,
+				B17D1A020000000000000002 /* PGLiveTargetBindingTests.m */,
 				4473C73E266CD9FD00843097 /* Info.plist */,
 				A7E4B1C0266CD9FD00843001 /* Assets.xcassets */,
 			);
@@ -210,13 +215,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-PeregrineRunner/Pods-PeregrineRunner-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-PeregrineRunner/Pods-PeregrineRunner-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -282,6 +283,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4473C73D266CD9FD00843097 /* PeregrineRunner.m in Sources */,
+				B17D1A020000000000000003 /* PGLiveTargetBindingTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

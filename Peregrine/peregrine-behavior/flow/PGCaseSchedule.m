@@ -107,7 +107,7 @@ static const NSInteger PGCaseFailLimit = 3;
     {
         return nil;
     }
-    PGOperate *operate = [PGOperate restart];
+    PGOperate *operate = [PGOperate restartWithSource:@"case_timeout"];
     operate.name = name;
     return operate;
 }

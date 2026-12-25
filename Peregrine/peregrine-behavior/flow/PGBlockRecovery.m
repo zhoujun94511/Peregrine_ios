@@ -182,6 +182,7 @@ static const NSInteger PGRestartCooldownSteps = 60;
 // Set when the RESTART operate actually runs. Armed into restartCooldown only after
 // a different signature shows the restart left. Staying put still takes the gave-up path.
 @property (nonatomic, copy) NSString *restartedSignature;
+@property (nonatomic, assign) NSInteger globalRestartCooldown;
 // Set when this step asks for RESTART. Dropped on the next step unless confirmRestartIssued
 // runs, so a restart that was replaced by another command does not cool the screen.
 @property (nonatomic, copy) NSString *pendingRestartSignature;
@@ -218,6 +219,7 @@ static const NSInteger PGBlockStageDone = 3;
         }
     }
     self.restartCooldown = next;
+    if(self.globalRestartCooldown > 0) self.globalRestartCooldown -= 1;
 }
 
 - (void)armRestartCooldownLeavingTo:(NSString *)current
@@ -308,15 +310,44 @@ static const NSInteger PGBlockStageDone = 3;
     return [NSString stringWithFormat:@"c:%llx", hash];
 }
 
-- (NSString *)signatureForNodes:(NSArray<PGElementNode *> *)nodes fingerprint:(uint64_t)fingerprint activity:(NSString *)activity
++ (NSString *)stableActivityComponent:(NSString *)activity
 {
-    NSSet<NSString *> *kept = nil;
-    NSString *signature = [PGBlockRecovery controlSignatureForKeys:[PGBlockRecovery controlKeysInNodes:nodes] anchor:self.controlAnchor keptKeys:&kept];
-    self.controlAnchor = kept;
-    if(signature.length > 0)
+    NSString *value = [activity stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if(value.length == 0 || value.length > 256)
+    {
+        return @"";
+    }
+    // Activity names are useful semantic context, but transient accessibility text and
+    // arbitrary payloads are too volatile to define a page. Keep class-like/path-like
+    // names and ignore values that are mostly punctuation or digits.
+    NSCharacterSet *letters = [NSCharacterSet letterCharacterSet];
+    if([value rangeOfCharacterFromSet:letters].location == NSNotFound)
+    {
+        return @"";
+    }
+    return value;
+}
+
++ (NSString *)controlSignatureForKeys:(NSSet<NSString *> *)keys
+                               anchor:(NSSet<NSString *> *)anchor
+                             activity:(NSString *)activity
+                             keptKeys:(NSSet<NSString *> * _Nullable *)keptKeys
+{
+    NSString *signature = [self controlSignatureForKeys:keys anchor:anchor keptKeys:keptKeys];
+    if(signature.length == 0)
     {
         return signature;
     }
+    NSString *semantic = [self stableActivityComponent:activity];
+    return semantic.length > 0 ? [NSString stringWithFormat:@"%@|a:%@", signature, semantic] : signature;
+}
+
+- (NSString *)signatureForNodes:(NSArray<PGElementNode *> *)nodes fingerprint:(uint64_t)fingerprint activity:(NSString *)activity
+{
+    NSSet<NSString *> *kept = nil;
+    NSString *signature = [PGBlockRecovery controlSignatureForKeys:[PGBlockRecovery controlKeysInNodes:nodes] anchor:self.controlAnchor activity:activity keptKeys:&kept];
+    self.controlAnchor = kept;
+    if(signature.length > 0) return signature;
     return [PGBlockRecovery signatureForActivity:activity fingerprint:fingerprint];
 }
 
@@ -327,12 +358,41 @@ static const NSInteger PGBlockStageDone = 3;
 
 - (PGOperate *)noteSignature:(NSString *)signature allowsRestart:(BOOL)allowsRestart
 {
+    return [self noteSignature:signature allowsRestart:allowsRestart advance:YES];
+}
+
+- (PGOperate *)noteSignature:(NSString *)signature allowsRestart:(BOOL)allowsRestart advance:(BOOL)advance
+{
     NSString *current = signature ?: @"";
     self.pendingRestartSignature = nil;
-    [self tickRestartCooldown];
+    if(advance) [self tickRestartCooldown];
     if(![self.signature isEqualToString:current])
     {
         [self armRestartCooldownLeavingTo:current];
+    }
+    if(!advance)
+    {
+        if(![self.signature isEqualToString:current])
+        {
+            self.signature = current;
+            self.streak = 0;
+            self.stage = 0;
+        }
+        return nil;
+    }
+    if(self.stage == PGBlockStageDone && [self.signature isEqualToString:current])
+    {
+        NSLog(@"block recovery gave up on %@", current);
+        if(self.exhausted.count >= 2048)
+        {
+            [self.exhausted removeAllObjects];
+        }
+        [self.exhausted addObject:current];
+        [self.restartCooldown removeObjectForKey:current];
+        self.restartedSignature = nil;
+        self.streak = 0;
+        self.stage = 0;
+        return nil;
     }
     if([self.exhausted containsObject:current] || self.restartCooldown[current] != nil)
     {
@@ -352,15 +412,6 @@ static const NSInteger PGBlockStageDone = 3;
         self.stage = 0;
         return nil;
     }
-    if(self.stage == PGBlockStageDone)
-    {
-        NSLog(@"block recovery gave up on %@", current);
-        [self.exhausted addObject:current];
-        self.restartedSignature = nil;
-        self.streak = 0;
-        self.stage = 0;
-        return nil;
-    }
     if(self.stage == 0 && self.streak < PGBlockStreakLimit)
     {
         return nil;
@@ -375,15 +426,22 @@ static const NSInteger PGBlockStageDone = 3;
     else if(self.stage == 1)
     {
         operate.act = @"FORCE_BACK";
-        self.stage = allowsRestart ? 2 : PGBlockStageDone;
+        self.stage = (allowsRestart && self.globalRestartCooldown <= 0) ? 2 : PGBlockStageDone;
     }
     else
     {
-        operate = [PGOperate restart];
+        operate = [PGOperate restartWithSource:@"same_signature"];
         self.stage = PGBlockStageDone;
         self.pendingRestartSignature = current;
     }
     return operate;
+}
+
+- (void)noteProgress
+{
+    self.streak = 0;
+    self.stage = 0;
+    self.pendingRestartSignature = nil;
 }
 
 - (void)confirmRestartIssued
@@ -393,6 +451,8 @@ static const NSInteger PGBlockStageDone = 3;
         return;
     }
     self.restartedSignature = self.pendingRestartSignature;
+    self.restartCooldown[self.restartedSignature] = @(PGRestartCooldownSteps);
+    self.globalRestartCooldown = PGRestartCooldownSteps;
     self.pendingRestartSignature = nil;
 }
 

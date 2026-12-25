@@ -10,6 +10,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithSchema:(nullable NSString *)schema;
 - (nullable NSURL *)URLToOpenOnce;
 + (nullable NSURL *)openableURLFromSchema:(nullable NSString *)schema;
++ (NSArray<NSURL *> *)parseSeedURLsFromString:(nullable NSString *)raw;
+- (void)configureSeedURLs:(NSArray<NSURL *> *)urls intervalSeconds:(NSTimeInterval)interval;
+- (nullable NSURL *)nextDueSeedURLAtUptime:(NSTimeInterval)uptime;
 - (void)observeActivity:(nullable NSString *)activity;
 - (BOOL)writeSummaryToDirectory:(NSString *)directory error:(NSError * _Nullable *)error;
 - (NSString *)summary;

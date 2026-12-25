@@ -7,6 +7,7 @@ NS_ASSUME_NONNULL_BEGIN
 // steps before it; tools/crash/collect.py matches those lines to the device crash reports.
 @interface PGAnomalyTrail : NSObject
 - (void)noteEvent:(NSDictionary *)event;
+- (void)finish;
 // {"anomalies": {kind: count}} for task_end.
 - (NSDictionary *)fields;
 - (NSString *)line;

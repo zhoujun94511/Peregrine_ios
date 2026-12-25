@@ -40,6 +40,9 @@ typedef NS_ENUM(NSInteger, PGCycleEscape) {
 @interface PGBlockRecovery : NSObject
 - (BOOL)matchesSignature:(NSString *)signature;
 - (nullable PGOperate *)noteSignature:(NSString *)signature allowsRestart:(BOOL)allowsRestart;
+// Only completed ordinary opportunities advance the ladder, never wait frames.
+- (nullable PGOperate *)noteSignature:(NSString *)signature allowsRestart:(BOOL)allowsRestart advance:(BOOL)advance;
+- (void)noteProgress;
 // The RESTART returned this step ran. The cooldown starts once a later step leaves that screen.
 - (void)confirmRestartIssued;
 // The fingerprint is the step's screen hash (screenshot pixels, or the stub tree); the activity is
@@ -52,6 +55,12 @@ typedef NS_ENUM(NSInteger, PGCycleEscape) {
 + (NSSet<NSString *> *)controlKeysInNodes:(nullable NSArray<PGElementNode *> *)nodes;
 + (nullable NSString *)controlSignatureForKeys:(nullable NSSet<NSString *> *)keys
                                         anchor:(nullable NSSet<NSString *> *)anchor
+                                      keptKeys:(NSSet<NSString *> * _Nullable * _Nullable)keptKeys;
+// Adds stable activity semantics to the control signature so shared navigation controls
+// do not collapse unrelated pages into one cycle state.
++ (nullable NSString *)controlSignatureForKeys:(nullable NSSet<NSString *> *)keys
+                                        anchor:(nullable NSSet<NSString *> *)anchor
+                                      activity:(nullable NSString *)activity
                                       keptKeys:(NSSet<NSString *> * _Nullable * _Nullable)keptKeys;
 // Uses the control signature while it exists, and the fingerprint otherwise.
 - (NSString *)signatureForNodes:(nullable NSArray<PGElementNode *> *)nodes

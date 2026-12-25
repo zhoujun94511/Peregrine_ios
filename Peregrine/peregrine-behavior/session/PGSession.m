@@ -95,7 +95,7 @@
     PGSession *session = [[PGSession alloc] init];
     session.bundleID = bundleValue;
     session.durationMinutes = [self integerFromEnvironment:environment key:@"PEREGRINE_DURATION" fallback:1];
-    session.throttleMilliseconds = [self integerFromEnvironment:environment key:@"PEREGRINE_THROTTLE" fallback:300];
+    session.throttleMilliseconds = [self integerFromEnvironment:environment key:@"PEREGRINE_THROTTLE" fallback:80];
     session.dataPort = [self integerFromEnvironment:environment key:@"PEREGRINE_DATAPORT" fallback:0];
     session.algorithmNative = YES;
     session.startedAt = [NSDate date];

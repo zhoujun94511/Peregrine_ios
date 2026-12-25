@@ -8,7 +8,9 @@ static NSURLSession *PGSceneConfigSession(void)
     dispatch_once(&once, ^{
         NSOperationQueue *queue = [[NSOperationQueue alloc] init];
         queue.qualityOfService = NSQualityOfServiceUserInteractive;
-        session = [NSURLSession sessionWithConfiguration:[NSURLSessionConfiguration defaultSessionConfiguration]
+        NSURLSessionConfiguration *cfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+        cfg.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
+        session = [NSURLSession sessionWithConfiguration:cfg
                                                 delegate:nil
                                            delegateQueue:queue];
     });
@@ -28,25 +30,44 @@ static NSURLSession *PGSceneConfigSession(void)
     request.HTTPMethod = @"GET";
     request.timeoutInterval = timeout;
     dispatch_semaphore_t gate = dispatch_semaphore_create(0);
+    NSLock *replyLock = [[NSLock alloc] init];
+    __block BOOL completed = NO;
     __block NSData *body = nil;
     __block NSInteger status = 0;
-    [[PGSceneConfigSession() dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-        body = data;
-        if([response isKindOfClass:[NSHTTPURLResponse class]])
+    NSURLSessionDataTask *task = [PGSceneConfigSession() dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        [replyLock lock];
+        if(!completed)
         {
-            status = ((NSHTTPURLResponse *)response).statusCode;
+            body = data;
+            if([response isKindOfClass:[NSHTTPURLResponse class]])
+            {
+                status = ((NSHTTPURLResponse *)response).statusCode;
+            }
+            completed = YES;
         }
+        [replyLock unlock];
         dispatch_semaphore_signal(gate);
-    }] resume];
+    }];
+    [task resume];
     if(dispatch_semaphore_wait(gate, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(timeout * NSEC_PER_SEC))) != 0)
     {
+        [replyLock lock];
+        completed = YES;
+        [replyLock unlock];
+        [task cancel];
         return nil;
     }
-    if(status < 200 || status >= 300 || body.length == 0)
+    NSData *localBody = nil;
+    NSInteger localStatus = 0;
+    [replyLock lock];
+    localBody = body;
+    localStatus = status;
+    [replyLock unlock];
+    if(localStatus < 200 || localStatus >= 300 || localBody.length == 0)
     {
         return nil;
     }
-    id json = [NSJSONSerialization JSONObjectWithData:body options:0 error:nil];
+    id json = [NSJSONSerialization JSONObjectWithData:localBody options:0 error:nil];
     if([json isKindOfClass:[NSArray class]])
     {
         return json;

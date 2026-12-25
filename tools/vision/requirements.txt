@@ -1,0 +1,10 @@
+# Offline Path 2 Vision Training & CoreML Export Dependencies
+# Install into the project virtualenv:
+#   ./.venv/bin/pip install -r tools/vision/requirements.txt
+torch>=2.3.0
+torchvision>=0.18.0
+pillow>=10.0.0
+huggingface_hub>=0.24.0
+transformers>=4.44.0
+ultralytics>=8.3.0
+coremltools>=8.0

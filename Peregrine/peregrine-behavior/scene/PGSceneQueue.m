@@ -64,6 +64,9 @@
     self.actionSource = 1;
     if(self.index >= self.scenes.count)
     {
+        self.activeScheme = @"";
+        self.activeAllow = @[];
+        self.activeBlock = @[];
         return nil;
     }
     PGQueuedScene *scene = self.scenes[self.index];

@@ -11,8 +11,13 @@ NS_ASSUME_NONNULL_BEGIN
 // or any other button, so exploration keeps its login and data.
 // Buttons are tapped at their centre through a coordinate, not through XCUIElement tap.
 @interface PGAlertGate : NSObject
++ (void)setIdleWaitLimit:(NSTimeInterval)limit;
++ (NSTimeInterval)idleWaitLimit;
++ (void)resetHoldState;
++ (NSUInteger)consecutiveAppQueryFailures;
 + (void)installSystemMonitorOn:(XCTestCase *)testCase;
 + (BOOL)dismissBlockingAlertsInApplication:(XCUIApplication *)application;
++ (BOOL)dismissBlockingAlertsInApplication:(XCUIApplication *)application checkInApp:(BOOL)checkInApp;
 + (BOOL)dismissInApplication:(XCUIApplication *)application;
 @end
 

@@ -1,4 +1,25 @@
 #import "PGElementTree.h"
+#import "PGElementGeometry.h"
+#import "PGHitTestEvidence.h"
+#import "PGVisibilityEvidence.h"
+#import "PGTreeIntegrity.h"
+#import <CoreFoundation/CoreFoundation.h>
+#include <math.h>
+
+// Only declared geometry uses the strict source contract. Legacy nodes retain
+// their existing conversions; malformed provenance must fail before conversion.
+static BOOL PGDeclaredGeometryRectValid(id fields)
+{
+    if(![fields isKindOfClass:NSDictionary.class] || [fields count] != 4) return NO;
+    for(NSString *key in @[@"left", @"top", @"width", @"height"])
+    {
+        id value = fields[key];
+        if(![value isKindOfClass:NSNumber.class] || CFGetTypeID((__bridge CFTypeRef)value) == CFBooleanGetTypeID()) return NO;
+        double number = [value doubleValue];
+        if(!isfinite(number) || trunc(number) != number || fabs(number) > (double)(NSIntegerMax / 4)) return NO;
+    }
+    return YES;
+}
 
 static BOOL PGControllerIsChrome(NSString *name)
 {
@@ -26,48 +47,93 @@ static const NSInteger PGRectGrid = 40;
 static const uint64_t PGHashOffset = 1469598103934665603ULL;
 static const uint64_t PGHashPrime = 1099511628211ULL;
 
+static id PGRejectSubtree(NSMutableDictionary *reasons, NSString *reason)
+{
+    reasons[reason]=@([reasons[reason] unsignedIntegerValue]+1);
+    return nil;
+}
+
 @implementation PGElementNode
 
 + (NSArray<PGElementNode *> *)nodesFromResult:(id)result
 {
+    return [self nodesFromResult:result integrity:NULL];
+}
+
++ (NSArray<PGElementNode *> *)nodesFromResult:(id)result integrity:(PGTreeIntegrity **)integrity
+{
+    if(integrity) *integrity=nil;
     if(![result isKindOfClass:[NSArray class]])
     {
         return @[];
     }
     NSMutableArray<PGElementNode *> *nodes = [NSMutableArray array];
+    NSMutableDictionary *reasons=[NSMutableDictionary new];
     for(id item in (NSArray *)result)
     {
-        PGElementNode *node = [self nodeFromDictionary:item];
+        PGElementNode *node = [self nodeFromDictionary:item reasons:reasons];
         if(node != nil)
         {
             [nodes addObject:node];
         }
     }
     [self assignPaths:nodes parentPath:@""];
+    NSUInteger rejected=0;
+    for(NSNumber *count in reasons.allValues) rejected+=count.unsignedIntegerValue;
+    if(integrity) *integrity=[PGTreeIntegrity integrityFromFields:@{@"version":@1,@"scope":@"parsed_tree",
+        @"status":rejected?@"invalid":@"valid",@"rejected_subtrees":@(rejected),@"reasons":reasons}];
     return nodes;
 }
 
 + (PGElementNode *)nodeFromDictionary:(id)item
 {
+    return [self nodeFromDictionary:item reasons:[NSMutableDictionary new]];
+}
+
++ (PGElementNode *)nodeFromDictionary:(id)item reasons:(NSMutableDictionary *)reasons
+{
     if(![item isKindOfClass:[NSDictionary class]])
     {
-        return nil;
+        return PGRejectSubtree(reasons,@"node_object");
     }
     NSDictionary *info = ((NSDictionary *)item)[@"elem_info"];
     if(![info isKindOfClass:[NSDictionary class]])
     {
-        return nil;
+        return PGRejectSubtree(reasons,@"elem_info");
     }
+    if((info[@"geometry"] != nil || info[@"hit_test"] != nil) && !PGDeclaredGeometryRectValid(info[@"rect"])) return PGRejectSubtree(reasons,@"rect");
     PGElementNode *node = [[PGElementNode alloc] init];
-    node.type = [info[@"type"] isKindOfClass:[NSString class]] ? info[@"type"] : @"";
+    NSString *role = [info[@"role"] isKindOfClass:[NSString class]] ? info[@"role"] : @"";
+    NSString *type = [info[@"type"] isKindOfClass:[NSString class]] ? info[@"type"] : @"";
+    node.type = role.length > 0 ? role : type;
+    node.rawType = [info[@"raw_type"] isKindOfClass:[NSString class]] ? info[@"raw_type"] : @"";
     node.identifier = [info[@"identifier"] isKindOfClass:[NSString class]] ? info[@"identifier"] : @"";
     node.label = [info[@"label"] isKindOfClass:[NSString class]] ? info[@"label"] : @"";
     node.value = [info[@"value"] isKindOfClass:[NSString class]] ? info[@"value"] : @"";
     node.controller = [info[@"controller"] isKindOfClass:[NSString class]] ? info[@"controller"] : @"";
+    if(info[@"ownership"] != nil)
+    {
+        node.ownership = [PGNodeOwnership ownershipFromFields:info[@"ownership"]];
+        // Reject the declared node rather than silently laundering it into a
+        // legacy source. Keep the existing integrity reason vocabulary.
+        if(node.ownership == nil) return PGRejectSubtree(reasons,@"elem_info");
+    }
+    id enabled = info[@"enabled"];
+    if([enabled isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)enabled) == CFBooleanGetTypeID()) node.enabled = enabled;
     node.visible = [info[@"visible"] boolValue];
+    if(info[@"visibility"]!=nil)
+    {
+        node.visibility=[PGVisibilityEvidence evidenceFromFields:info[@"visibility"]];
+        if(node.visibility==nil) return PGRejectSubtree(reasons,@"visibility");
+    }
     node.interactive = [info[@"interactive"] boolValue];
     node.scrollable = [info[@"scrollable"] boolValue];
+    id scrollBottom = info[@"scroll_at_bottom"];
+    if([scrollBottom isKindOfClass:NSNumber.class]) node.scrollAtBottom = scrollBottom;
+    id scrollRight = info[@"scroll_at_right"];
+    if([scrollRight isKindOfClass:NSNumber.class]) node.scrollAtRight = scrollRight;
     node.clickable = [info[@"clickable"] boolValue];
+    node.sheet = [info[@"sheet"] boolValue];
     NSDictionary *rect = [info[@"rect"] isKindOfClass:[NSDictionary class]] ? info[@"rect"] : @{};
     node.rect = (PGElementRect){
         .left = [rect[@"left"] integerValue],
@@ -75,13 +141,25 @@ static const uint64_t PGHashPrime = 1099511628211ULL;
         .width = [rect[@"width"] integerValue],
         .height = [rect[@"height"] integerValue]
     };
+    if(info[@"geometry"] != nil)
+    {
+        node.geometry = [PGElementGeometry geometryFromFields:info[@"geometry"]];
+        // Declared but invalid provenance cannot silently become legacy input.
+        if(node.geometry == nil || ![node.geometry matchesRect:node.rect]) return PGRejectSubtree(reasons,@"geometry");
+    }
+    if(info[@"hit_test"] != nil)
+    {
+        node.hitTest = [PGHitTestEvidence evidenceFromFields:info[@"hit_test"] geometry:node.geometry];
+        if(node.hitTest == nil) return PGRejectSubtree(reasons,@"hit_test");
+    }
     NSMutableArray<PGElementNode *> *children = [NSMutableArray array];
     id rawChildren = ((NSDictionary *)item)[@"children"];
+    if(rawChildren!=nil && ![rawChildren isKindOfClass:NSArray.class]) return PGRejectSubtree(reasons,@"children");
     if([rawChildren isKindOfClass:[NSArray class]])
     {
         for(id child in (NSArray *)rawChildren)
         {
-            PGElementNode *parsed = [self nodeFromDictionary:child];
+            PGElementNode *parsed = [self nodeFromDictionary:child reasons:reasons];
             if(parsed != nil)
             {
                 [children addObject:parsed];
@@ -184,7 +262,11 @@ static const uint64_t PGHashPrime = 1099511628211ULL;
 
 + (NSArray<PGElementNode *> *)flattenedNodes:(NSArray<PGElementNode *> *)nodes
 {
-    NSMutableArray<PGElementNode *> *flat = [NSMutableArray array];
+    if(nodes.count == 0)
+    {
+        return @[];
+    }
+    NSMutableArray<PGElementNode *> *flat = [NSMutableArray arrayWithCapacity:nodes.count * 4];
     for(PGElementNode *node in nodes)
     {
         [node appendFlattenedInto:flat];

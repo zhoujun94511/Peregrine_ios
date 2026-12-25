@@ -1,0 +1,30 @@
+stages:
+  - test
+
+variables:
+  PYTHONPATH: "tools/launch:tools/launch/tests:tools/vision:tools/crash"
+
+offline_unit_tests:
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - git diff --check
+    - python3 -m unittest tools/launch/tests/test_regression_report.py tools/launch/tests/test_dashboard_and_reviewer.py tools/launch/tests/test_repro_and_defects.py tools/launch/tests/test_phase4_tooling.py tools/launch/tests/test_phase5_tooling.py tools/launch/tests/test_phase6_tooling.py tools/launch/tests/test_phase7_tooling.py tools/launch/tests/test_phase8_tooling.py tools/launch/tests/test_phase10_tooling.py tools/launch/tests/test_phase11_tooling.py tools/launch/tests/test_phase12_hardening.py tools/launch/tests/test_phase13_memory.py tools/launch/tests/test_phase14_audit_remediation.py tools/launch/tests/test_build_fetch.py tools/launch/tests/test_optional_enhancements.py tools/launch/tests/test_launch_lifecycle.py tools/launch/tests/test_vision_pipeline.py tools/launch/tests/test_empty_hierarchy_pixel_fallback.py tools/launch/tests/test_exploration_contracts.py -v
+    - 'if command -v node >/dev/null 2>&1; then node tools/launch/tests/test_launch_terminal.js; else echo "[ci] node not available on shared runner; skipping JS terminal check"; fi'
+    - python3 tools/scripts/static_audit.py --strict
+
+native_host_controls:
+  stage: test
+  tags:
+    - macos
+  allow_failure: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: manual
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+  script:
+    - python3 -m unittest tools/launch/tests/test_stub_hit_test.py tools/launch/tests/test_form_scope.py tools/launch/tests/test_image_exhaustion.py -v
+    - python3 tools/launch/exploration_benchmark.py --quick || python3 tools/launch/exploration_benchmark.py

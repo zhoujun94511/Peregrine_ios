@@ -6,12 +6,20 @@
                           inNodes:(NSArray<PGElementNode *> *)nodes
                            screen:(CGSize)screen
 {
+    return [self gestureForOperate:operate inNodes:nodes screen:screen protectedScene:NO];
+}
+
++ (PGGesture *)gestureForOperate:(PGOperate *)operate
+                          inNodes:(NSArray<PGElementNode *> *)nodes
+                           screen:(CGSize)screen
+                   protectedScene:(BOOL)protectedScene
+{
     PGOperate *resolved = [self resolvedOperate:operate inNodes:nodes];
     if(resolved == nil)
     {
         PGGesture *miss = [[PGGesture alloc] init];
         miss.kind = PGGestureKindNone;
-        miss.unresolved = operate.queryIdentifier.length > 0 || operate.queryText.length > 0;
+        miss.unresolved = operate.exactTarget || operate.queryIdentifier.length > 0 || operate.queryText.length > 0;
         return miss;
     }
     NSString *act = resolved.act.uppercaseString ?: @"";
@@ -62,26 +70,63 @@
     {
         PGGesture *gesture = [self tapGestureForRect:[self pointInRect:resolved.rect preferRandom:NO]];
         gesture.kind = PGGestureKindType;
-        gesture.text = resolved.text.length > 0 ? resolved.text : @"peregrine";
+        gesture.text = resolved.clearOnly ? @"" : (resolved.text.length > 0 ? resolved.text : @"peregrine");
         return gesture;
     }
     if([act isEqualToString:@"CLICK"] || [act isEqualToString:@"CLICK_ID"] || [act isEqualToString:@"CLICK_TEXT"])
     {
-        PGElementRect point = [self pointInRect:resolved.rect preferRandom:YES];
-        if([self pointIsStatusBar:point])
+        NSString *nodeType = resolved.sourceNodeType.length > 0 ? resolved.sourceNodeType : resolved.name;
+        NSString *nodeTypeLower = (nodeType ?: @"").lowercaseString;
+        BOOL exactCenter = protectedScene || [nodeTypeLower hasPrefix:@"ocr-"] || [(resolved.name ?: @"").lowercaseString hasPrefix:@"ocr-"];
+        PGElementRect point = [self pointInRect:resolved.rect preferRandom:!exactCenter];
+        if(!protectedScene && ([nodeTypeLower containsString:@"stepper"] || [nodeTypeLower containsString:@"segmented"]) &&
+           resolved.rect.width >= 20 && resolved.rect.height > 0)
+        {
+            // Avoid the inactive center divider on UIStepper ([ - | + ]) and
+            // 2-segment UISegmentedControl by targeting the 75% horizontal offset.
+            point = (PGElementRect){
+                resolved.rect.left + (NSInteger)llround(resolved.rect.width * 0.75),
+                resolved.rect.top + resolved.rect.height / 2,
+                1, 1
+            };
+        }
+        if(!protectedScene && [self pointIsStatusBar:point])
         {
             PGGesture *skipped = [[PGGesture alloc] init];
             skipped.kind = PGGestureKindNone;
             return skipped;
         }
-        resolved.rect = point;
-        resolved.act = @"CLICK";
+        if(point.width > 0 && point.height > 0)
+        {
+            // A gesture point and the source control bounds are different
+            // evidence. Do not overwrite the shared action before action_end,
+            // timeout reporting and model feedback read it.
+            PGGesture *gesture = [PGGesture gestureForOperate:resolved];
+            gesture.kind = PGGestureKindTap;
+            gesture.start = point;
+            gesture.end = point;
+            return gesture;
+        }
     }
     return [PGGesture gestureForOperate:resolved];
 }
 
 + (PGOperate *)resolvedOperate:(PGOperate *)operate inNodes:(NSArray<PGElementNode *> *)nodes
 {
+    if(operate.exactTarget)
+    {
+        NSMutableArray<PGElementNode *> *matches = [NSMutableArray array];
+        NSString *expectedType = operate.sourceNodeType.length > 0 ? operate.sourceNodeType : operate.name;
+        for(PGElementNode *node in [PGElementNode flattenedNodes:nodes])
+        {
+            if(!node.visible || !(node.clickable || node.interactive) || ![node.type isEqual:expectedType]) continue;
+            if(operate.queryIdentifier.length > 0 && ![node.identifier isEqual:operate.queryIdentifier]) continue;
+            if(operate.queryText.length > 0 && ![node.label isEqual:operate.queryText]) continue;
+            PGElementRect a = node.rect, b = operate.rect;
+            if(a.left == b.left && a.top == b.top && a.width == b.width && a.height == b.height) [matches addObject:node];
+        }
+        return matches.count == 1 ? operate : nil;
+    }
     if(operate.queryIdentifier.length == 0 && operate.queryText.length == 0)
     {
         return operate;
@@ -108,21 +153,29 @@
     {
         return rect;
     }
-    BOOL randomPoint = preferRandom && (double)arc4random_uniform(1000) / 1000.0 >= 0.3;
+    BOOL randomPoint = preferRandom && rect.width >= 8 && rect.height >= 8 && (double)arc4random_uniform(1000) / 1000.0 >= 0.3;
     NSInteger x = rect.left + rect.width / 2;
     NSInteger y = rect.top + rect.height / 2;
     if(randomPoint)
     {
-        x = rect.left + (NSInteger)arc4random_uniform((uint32_t)MAX(rect.width, 1));
-        y = rect.top + (NSInteger)arc4random_uniform((uint32_t)MAX(rect.height, 1));
+        // Keep random taps inside the central 50% core so rounded corners and
+        // transparent padding around anonymous/visual controls are not missed.
+        NSInteger insetX = rect.width / 4;
+        NSInteger insetY = rect.height / 4;
+        NSInteger spanX = MAX(rect.width - insetX * 2, 1);
+        NSInteger spanY = MAX(rect.height - insetY * 2, 1);
+        x = rect.left + insetX + (NSInteger)arc4random_uniform((uint32_t)spanX);
+        y = rect.top + insetY + (NSInteger)arc4random_uniform((uint32_t)spanY);
     }
     return (PGElementRect){x, y, 1, 1};
 }
 
 + (BOOL)pointIsStatusBar:(PGElementRect)point
 {
+    // Guard the modern notch / Dynamic Island status-bar strip (<= 44pt) while
+    // preserving top-left navigation back controls (left <= 60).
     double unit = (double)arc4random_uniform(1000) / 1000.0;
-    return point.left > 60 && point.top <= 28 && unit < 0.7;
+    return point.left > 60 && point.top <= 44 && unit < 0.85;
 }
 
 + (PGGesture *)tapGestureForRect:(PGElementRect)point
@@ -166,7 +219,7 @@
                 continue;
             }
             CGPoint point = CGPointMake([item[@"x"] doubleValue], [item[@"y"] doubleValue]);
-            [points addObject:[NSValue valueWithCGPoint:point]];
+            [points addObject:[NSValue valueWithBytes:&point objCType:@encode(CGPoint)]];
         }
         gesture.points = points;
         gesture.duration = operate.waitTime > 0 ? operate.waitTime / 1000.0 : 0.3;

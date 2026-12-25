@@ -1,0 +1,66 @@
+name: offline-unit-tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  PYTHONPATH: tools/launch:tools/launch/tests:tools/vision:tools/crash
+
+jobs:
+  offline_unit_tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Whitespace check
+        run: git diff --check
+      - name: Offline Python unit tests
+        run: >
+          python3 -m unittest
+          tools/launch/tests/test_regression_report.py
+          tools/launch/tests/test_dashboard_and_reviewer.py
+          tools/launch/tests/test_repro_and_defects.py
+          tools/launch/tests/test_phase4_tooling.py
+          tools/launch/tests/test_phase5_tooling.py
+          tools/launch/tests/test_phase6_tooling.py
+          tools/launch/tests/test_phase7_tooling.py
+          tools/launch/tests/test_phase8_tooling.py
+          tools/launch/tests/test_phase10_tooling.py
+          tools/launch/tests/test_phase11_tooling.py
+          tools/launch/tests/test_phase12_hardening.py
+          tools/launch/tests/test_phase13_memory.py
+          tools/launch/tests/test_phase14_audit_remediation.py
+          tools/launch/tests/test_build_fetch.py
+          tools/launch/tests/test_optional_enhancements.py
+          tools/launch/tests/test_launch_lifecycle.py
+          tools/launch/tests/test_vision_pipeline.py
+          tools/launch/tests/test_empty_hierarchy_pixel_fallback.py
+          tools/launch/tests/test_exploration_contracts.py
+          -v
+      - name: Launch terminal JS check
+        run: node tools/launch/tests/test_launch_terminal.js
+      - name: Static audit
+        run: python3 tools/scripts/static_audit.py --strict
+
+  native_host_controls:
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Native Objective-C host tests
+        run: >
+          python3 -m unittest
+          tools/launch/tests/test_stub_hit_test.py
+          tools/launch/tests/test_form_scope.py
+          tools/launch/tests/test_image_exhaustion.py
+          -v

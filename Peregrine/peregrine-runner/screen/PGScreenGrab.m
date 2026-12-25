@@ -1,5 +1,6 @@
 #import "PGScreenGrab.h"
 #import "PGScreenMap.h"
+#import "PGXCTestIdleBudget.h"
 
 @implementation PGScreenGrab
 
@@ -33,7 +34,21 @@
 + (UIImage *)uprightScreenshotOfApplication:(XCUIApplication *)application
 {
     XCUIScreenshot *shot = [application screenshot];
-    return [PGScreenMap uprightImage:[UIImage imageWithData:shot.PNGRepresentation]];
+    UIImage *image = shot.image ?: [UIImage imageWithData:shot.PNGRepresentation];
+    return [PGScreenMap uprightImage:image];
+}
+
++ (UIImage *)uprightScreenshotOfApplication:(XCUIApplication *)application idleWaitLimit:(NSTimeInterval)idleWaitLimit
+{
+    if(idleWaitLimit > 0)
+    {
+        __block UIImage *image = nil;
+        [[PGXCTestIdleBudget runtimeBudget] performWithLimit:idleWaitLimit block:^{
+            image = [self uprightScreenshotOfApplication:application];
+        }];
+        return image;
+    }
+    return [self uprightScreenshotOfApplication:application];
 }
 
 + (NSData *)grayDataFromImage:(UIImage *)image width:(NSInteger *)width height:(NSInteger *)height
@@ -56,6 +71,11 @@
     NSMutableData *gray = [NSMutableData dataWithLength:pixelWidth * pixelHeight];
     CGColorSpaceRef space = CGColorSpaceCreateDeviceGray();
     CGContextRef context = CGBitmapContextCreate(gray.mutableBytes, pixelWidth, pixelHeight, 8, pixelWidth, space, (CGBitmapInfo)kCGImageAlphaNone);
+    if(context == NULL)
+    {
+        CGColorSpaceRelease(space);
+        return nil;
+    }
     CGContextDrawImage(context, CGRectMake(0, 0, pixelWidth, pixelHeight), cgImage);
     CGContextRelease(context);
     CGColorSpaceRelease(space);
@@ -92,34 +112,7 @@
 
 + (PGOperate *)scaleOperate:(PGOperate *)operate fromPixels:(CGSize)pixels toScreen:(CGSize)points
 {
-    if(operate == nil || points.width <= 0 || points.height <= 0 || pixels.width < 1 || pixels.height < 1)
-    {
-        return operate;
-    }
-    CGFloat pixelWidth = pixels.width;
-    CGFloat pixelHeight = pixels.height;
-    PGElementRect rect = operate.rect;
-    rect.left = (NSInteger)(rect.left * points.width / pixelWidth);
-    rect.top = (NSInteger)(rect.top * points.height / pixelHeight);
-    rect.width = (NSInteger)(rect.width * points.width / pixelWidth);
-    rect.height = (NSInteger)(rect.height * points.height / pixelHeight);
-    operate.rect = rect;
-    if(operate.path.count > 0)
-    {
-        NSMutableArray<NSDictionary *> *path = [NSMutableArray arrayWithCapacity:operate.path.count];
-        for(NSDictionary *point in operate.path)
-        {
-            if(![point isKindOfClass:[NSDictionary class]])
-            {
-                continue;
-            }
-            [path addObject:@{
-                @"x": @([point[@"x"] doubleValue] * points.width / pixelWidth),
-                @"y": @([point[@"y"] doubleValue] * points.height / pixelHeight)
-            }];
-        }
-        operate.path = path;
-    }
+    [operate scaleFromSize:pixels toSize:points];
     return operate;
 }
 

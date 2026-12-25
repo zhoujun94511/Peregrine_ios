@@ -7,7 +7,14 @@ NS_ASSUME_NONNULL_BEGIN
 // kill_process is only a liveness check, answered off the app's main thread.
 // The launch probe retries for 8 seconds because the stub binds 2 seconds after
 // launch. A tree request gives up after 4 seconds.
+extern NSString * const PGStubClientErrorDomain;
+extern NSString * const PGStubClientRPCErrorCodeKey;
+extern NSString * const PGStubClientRPCErrorMessageKey;
+
 @interface PGStubClient : NSObject
++ (nullable NSError *)parseResponseData:(nullable NSData *)data
+                                   json:(NSDictionary * _Nullable * _Nullable)outJSON;
+
 - (void)postMethod:(NSString *)method
             params:(nullable NSDictionary *)params
               port:(NSInteger)port
@@ -27,6 +34,10 @@ NS_ASSUME_NONNULL_BEGIN
 // sample is the stub's app_perf payload; nil when the stub has no app_perf or does not answer within 1 second.
 - (void)fetchPerfOnPort:(NSInteger)port
              completion:(void (^)(NSDictionary * _Nullable sample))completion;
+
+// state is the stub's read-only app_state diagnostics payload; nil when unavailable.
+- (void)fetchAppStateOnPort:(NSInteger)port
+                 completion:(void (^)(NSDictionary * _Nullable state))completion;
 
 - (void)probeOnPort:(NSInteger)port
              within:(NSTimeInterval)seconds
