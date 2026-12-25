@@ -4,83 +4,29 @@
 
 # Peregrine
 
-**Autonomous UI exploration and testing for iOS, on a physical device or the Simulator**
+Autonomous UI exploration, stability regression, and defect analysis platform for iOS devices and Simulators
 
 [![Platform](https://img.shields.io/badge/Platform-iOS-000000.svg?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![Xcode](https://img.shields.io/badge/Xcode-15%2B-147EFB.svg?logo=xcode&logoColor=white)](https://developer.apple.com/xcode/)
 [![Objective-C](https://img.shields.io/badge/Objective--C-XCTest-438EFF.svg)](https://developer.apple.com/documentation/xctest)
-[![Python](https://img.shields.io/badge/Python-3-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
-[![CocoaPods](https://img.shields.io/badge/CocoaPods-1.17-EE3322.svg?logo=cocoapods&logoColor=white)](https://cocoapods.org/)
-[![go-ios](https://img.shields.io/badge/go--ios-1.3.2-00ADD8.svg?logo=go&logoColor=white)](https://github.com/danielpaulus/go-ios/releases/tag/v1.3.2)
-[![pymobiledevice3](https://img.shields.io/badge/pymobiledevice3-11.42.0-2E8B57.svg)](https://github.com/doronz88/pymobiledevice3)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
-Peregrine explores installed iOS apps on a connected iPhone or a booted Simulator without requiring a hand-written script for every navigation path. It identifies the current interface, performs interactions, explores different pages, and records the test process and page visits. Differences are in the [handbook](Doc/handbook-en.md#physical-device-and-simulator).
 
 [简体中文](README.md) · [English](README_en.md)
 
-[Key Features](#key-features) · [How It Works](#how-it-works) · [Architecture](#architecture) · [Quick Start](#quick-start) · [Documentation](#documentation)
+[Capabilities](#capabilities) · [How It Works](#how-it-works) · [Quick Start](#quick-start) · [Multi-App Suites & Optional Workflows](#multi-app-suites--optional-workflows) · [Architecture & Layout](#architecture--layout) · [Documentation](#documentation)
 
 </div>
 
 ---
 
-## Why Peregrine?
+## Overview
 
-Traditional UI automation often relies on predefined test cases. The paths are designed in advance, and changes to screens or interactions may require script maintenance. Manual walkthroughs, meanwhile, are constrained by time and the paths a tester happens to follow.
+Peregrine autonomously explores installed iOS apps on a connected iPhone or a booted Simulator without hand-written scripts for every navigation path. It is built for pre-release exploration, unattended nightly regression, and UI stability checks, complementing assertion-based functional tests.
 
-**Peregrine brings autonomous exploration to iOS testing on a physical device and the Simulator.** It selects actions based on the current interface and previously observed states. Recovery flows address common interruptions such as alerts, overlays, loss of foreground, and stalled screens. At the end of a run, Peregrine produces a page-coverage summary and a step-by-step event log that show what the run actually did and which anomalies it ran into, helping testers uncover deeper potential defects.
+The exploration loop runs on-device, combining XCTest accessibility snapshots, Apple Vision OCR, and a bundled CoreML single-model detector (`PGVisualIconDetector.mlmodelc`, 5.9 MB W8A16 INT8, 15 UI/safety classes, 13–20 ms median inference on device). Safety gates block paywalls, in-app purchases, ads, and runaway external redirects. After each run, host-side tooling handles crash symbolication, memory curve diagnosis, visual defect scanning, reproducible reports, cross-run defect ledgers, and version trend comparisons. See the [handbook](Doc/handbook-en.md#physical-device-and-simulator) for physical device vs. Simulator differences.
 
-Peregrine is designed for supplementary pre-release exploration, UI stability checks, and scenarios where testers want to discover navigation paths that were not explicitly scripted. It complements existing automation; it is not a replacement for functional tests with explicit assertions and business-level validation.
-
-## Key Features
-
-### Explore real iOS apps autonomously
-
-Run an XCTest UI test on a connected iPhone or a booted Simulator. Peregrine chooses interactions such as taps, swipes, and text input based on the current screen. Basic exploration does not require modifying or rebuilding the app under test.
-
-### Flexible UI observation
-
-Choose between screenshot-based detection, XCTest snapshots, or a combined mode. The default combined mode starts with screenshot analysis and uses public XCTest snapshots to refine tap targets when appropriate. Debug builds that can integrate `peregrine-stub` can also use the in-app view tree as an additional source of information.
-
-### State-guided action selection
-
-Peregrine tracks interface states and transitions, prioritizes controls that have not yet been tried on the current screen, and uses exploration history to guide subsequent actions. A reuse file can preserve discovered action-to-page relationships across runs.
-
-### Recovery from common interruptions
-
-Detection and recovery flows cover common system and app alerts, foreground changes, external screens, paywalls, ads, image previews, and stalled interfaces. These safeguards reduce the impact of a single anomaly on the whole exploration run.
-
-### Configurable exploration
-
-Use configuration files to define page and scene constraints, action sequences, and timed steps. External clients can also submit JSON actions. This supports both open-ended exploration and workflows that combine autonomous behavior with predefined operations.
-
-### Traceable results
-
-Peregrine records page visits, action start and end events, timeouts, app state changes, and exploration metrics. Xcode run artifacts are retained to support investigation and review.
-
-### Crash statistics and log collection
-
-Peregrine counts suspected crashes and action timeouts in each run and records the steps before each anomaly. After a physical-phone run it pulls the crash logs and memory-limit (Jetsam) records of the app under test, groups them by exception type and call stack, and writes a crash report, so there is no need to export logs manually from Analytics & Improvements on the phone. A Simulator has no system crash directory; only the Runner's own counts are kept.
-
-## Feature Overview
-
-| Capability               | Description                                                                                                                                                   |
-|--------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| iOS UI exploration       | Tap, type, long-press, swipe, navigate back, and restart the app. Supported on a physical phone and on the Simulator                                          |
-| UI observation           | `screenshot`, `snapshot`, and `combined` modes                                                                                                                |
-| State-guided exploration | Select actions using interface states and historical transitions                                                                                              |
-| Recovery flows           | Handle common alerts, external screens, overlays, foreground loss, and stalled screens                                                                        |
-| Scenario configuration   | Configure page constraints, action sequences, timed steps, and excluded screenshot regions                                                                    |
-| External control         | Receive JSON actions through a device-local command port                                                                                                      |
-| Result artifacts         | Page-coverage summary, JSONL event log, and Xcode result bundle                                                                                               |
-| Crash report             | Count crashes and timeouts; on a physical phone, collect device crash logs and group them by type and call stack; on a Simulator, keep only the Runner counts |
-| Step screenshots         | Optional. Save per-step screenshots marked with candidate boxes and the action target, bundled and pulled back after the run                                  |
-| Resource sampling        | Optional. Sample the app's memory, CPU, frame rate, and related resource data, and write a report aligned with the action steps                               |
-| On-device vision         | Bundled unified V2 CoreML detector (`PGVisualIconDetector.mlmodelc`, 5.9 MB INT8, 15 UI/overlay/safety classes, self-describing per-class thresholds)          |
-| Visual defects & repro   | Blank/black/loading/error detection, Before/After UI diff (`cli.py diff`), optional `--net-watch` redacted HTTP anomaly correlation, `--dsym` crash symbolication, `cli.py report` HTML/Markdown drafts, and `cli.py replay` |
-| Nightly suite & trends   | Multi-device parallel `cli.py suite` (`--all-devices`/`--retries`/`--ipa`/`--pause-for-login`/`--diff-against`/`--gitlab-sync`), Feishu interactive risk cards with clickable report & GitLab issue links, `install_nightly.sh` Mac patrol station installer, `cli.py ledger`, `cli.py trend`, and `cli.py doctor` |
-| Local launch page        | View connected iPhones and booted Simulators, installed apps, start/stop/resume-login, view live logs, inspect reports/ledgers, and open online visual diffs |
+---
 
 ## How It Works
 
@@ -88,199 +34,272 @@ Peregrine counts suspected crashes and action timeouts in each run and records t
   <img src="pic/ios-overnight-flow-en.webp" alt="Overnight iOS test exploration flow" width="960">
 </p>
 
-## Architecture
+---
 
-Peregrine separates the execution layer, which depends on the iOS test runtime, from the behavior layer, which makes exploration decisions. This keeps the project easier to maintain and extend.
+## Capabilities
 
-| Component                   | Responsibility                                                                                                                               |
-|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
-| `PeregrineRunner`           | XCTest entry point that hands test requests to the runner components                                                                         |
-| `peregrine-runner`          | Captures interfaces, performs gestures, handles interruptions and recovery, and records events                                               |
-| `peregrine-behavior`        | Manages configuration, interface states, action selection, scenarios, and coverage                                                           |
-| `peregrine-stub` (optional) | Exposes view-tree information for apps that integrate the instrumentation component                                                          |
-| `tools/launch/`             | Local web launcher and command line: run tests, pull target results, collect crashes on a physical phone, sample resources, and export a run |
-| `tools/crash/`              | Collects crash logs from a physical phone and writes the crash report                                                                        |
+| Area | Details |
+|---|---|
+| Autonomous UI exploration | Tap, type, long-press, swipe, drag, back navigation, deeplinks, and app restarts on physical devices and Simulators; supports `combined` (default), `snapshot`, `screenshot`, and instrumented `stub` modes |
+| On-device vision & anti-stall | Automatically falls back to Apple Vision OCR and the 15-class CoreML detector on sparse or slow accessibility trees (such as games or custom-drawn views); state-graph guidance and cooldowns prevent loops |
+| Safety gates & recovery | Handles system alerts, full-screen ads, external App Store sheets, image previews, foreground loss, and lifecycle background/foreground stress (`--lifecycle-stress`); blocks paywalls and accidental purchases via lexicons and `purchase_cta` detection |
+| Crash & performance diagnostics | Pulls device Crash / Jetsam / Hang logs grouped by stack signature with automatic `xcrun atos` symbolication (`--dsym-dir`); classifies memory curves (`flat`, `warmup_plateau`, `sawtooth`, `leak_suspect`), flags sustained hitches (≥3s), and correlates optional `--net-watch` HTTP anomalies |
+| Visual defects & UI diff | Detects blank/black screens, infinite spinners, and error empty states (`visual_defects.py`); generates highlighted before/after UI diffs across runs (`cli.py diff`) |
+| Repro, ledger & trends | Produces `repro-report.html`, `repro-cases.json`, and paste-ready bug drafts with `cli.py replay` playback; maintains a cross-run defect fingerprint ledger (new, open, reopened, auto-resolved after 3 clean runs) and version-over-version trend reports |
+| Multi-app suites & nightly patrol | `cli.py suite` / `suite_runner.py` supports manifest-driven batch runs, multi-device parallelism (`--all-devices`), retries, GitLab Issue sync, Feishu interactive cards, and macOS LaunchAgent nightly scheduling |
+| Optional workflows | Off by default, opt-in as needed: pre-suite build fetching (`build_fetch.py`), declarative pre-steps (`--pre-steps`), and offline multimodal VLM semantic UI auditing (`--vlm-audit`) |
+| Local Web UI | Zero-build frontend for device/app management, start/stop/login-resume controls, live log streaming, run history, defect ledgers, trend dashboards, and visual Gold label review |
 
-### Directory Layout
-
-```text
-.
-├── README.md                       Chinese README
-├── README_en.md                    English README
-├── LICENSE                         MIT License
-├── Doc/
-│   ├── handbook-cn.md              Handbook (Chinese)
-│   ├── handbook-en.md              Handbook (English)
-│   ├── 插桩接入.md                  Integrating the stub (Chinese)
-│   └── instrumentation.md          Integrating the stub (English)
-├── pic/                            Project logo, How It Works flowcharts, and launch-page screenshot (README uses webp)
-├── tools/
-│   ├── requirements.txt            Python dependencies for host-side resource sampling
-│   ├── launch/
-│   │   ├── server.py               Local web launcher server
-│   │   ├── cli.py                  Command line: install, devices, apps, run, check, stub, pull, runs, export
-│   │   ├── core.py                 Shared by launcher and CLI: devices, apps, test command (Xcode or go-ios), result pull and bundle
-│   │   ├── models.py               iPhone product types (such as iPhone16,2) to marketing names, for the go-ios path
-│   │   ├── perf.py                 Host-side resource sampling and the sampling report
-│   │   ├── runtest.py              Runs the installed Runner through go-ios and forwards its log
-│   │   └── web/                    Launcher front end: index.html, launch.css, launch.js, and site icons
-│   └── crash/collect.py            Crash log collection and report
-└── Peregrine/
-    ├── Peregrine.xcworkspace       Xcode workspace containing the Peregrine and Pods projects
-    ├── Peregrine.xcodeproj         Xcode project, targets PeregrineRunner and peregrine_stub
-    ├── Podfile                     CocoaPods dependency declaration
-    ├── Podfile.lock                CocoaPods locked dependency versions
-    ├── peregrine.podspec           Subspecs peregrine-behavior and peregrine-runner
-    ├── peregrine-stub.podspec      Instrumentation component
-    ├── PeregrineRunner/            XCTest entry point
-    ├── peregrine-runner/           Execution layer, depends on XCTest
-    │   ├── run/                    Run loop, action choice and playback, command port
-    │   ├── screen/                 Screenshots, accessibility snapshots, instrumentation tree
-    │   ├── gate/                   System alerts, full-screen ads, outside screens, foreground return
-    │   ├── record/                 Event log, anomaly counts, exploration score
-    │   └── network/                Communication check (testPingNetwork)
-    ├── peregrine-behavior/         Decision layer, no UIKit
-    │   ├── session/                Session parameters, config, environment
-    │   ├── screen/                 Element tree, screenshot segmentation, stub protocol, overlay rules
-    │   ├── strategy/               State graph and action selection
-    │   ├── operate/                Action fields and gesture description
-    │   ├── scene/                  Scene limits and callbacks
-    │   ├── flow/                   Stuck recovery, scripted cases, schema jumps
-    │   ├── result/                 Page coverage, cross-run reuse
-    │   └── config/                 Default config, bundled as PGBehaviorConfig.bundle
-    └── peregrine-stub/             Instrumentation source
-```
-
-## Requirements
-
-To build and install the Runner (Mac):
-
-- macOS and Xcode 15 or later (`devicectl` ships with Xcode)
-- CocoaPods
-- Python 3 (the launcher and the CLI use only the standard library. Host-side resource sampling reads `tools/requirements.txt` and, on first use, installs it into a separate virtual environment under `tools/launch/.local/tools/`, which needs Python 3.9 or later; you can also run `python3 -m pip install -r tools/requirements.txt` beforehand)
-- A target: a physical iPhone connected by cable and trusted by the Mac, or a booted iOS Simulator. On a Simulator the app under test must be an `iphonesimulator` build; see [Physical device and Simulator](Doc/handbook-en.md#physical-device-and-simulator)
-- An Apple development signing setup for installing the XCTest Runner
-- The app under test installed and able to launch manually
-- Optional: `libimobiledevice` / `ideviceinstaller` to list apps on a physical phone in the launcher and to collect physical-phone crash logs
-
-To run on Linux or Windows (the Runner already installed on the phone from a Mac):
-
-- Python 3 (host-side resource sampling needs 3.9 or later; see `tools/requirements.txt`)
-- Access to GitHub: no separate go-ios install is needed; on first use go-ios v1.3.2 is downloaded from GitHub, checked against its SHA-256, and kept in `tools/launch/.local/tools/`; on Windows the matching `wintun.dll` is also downloaded from wintun.net. Offline, point the `GO_IOS` environment variable at a manually downloaded go-ios
-- Linux: `usbmuxd` running; Windows: Apple Mobile Device Support (shipped with iTunes or Apple Devices)
-- Developer Mode enabled on the phone, and the phone trusting this computer
+---
 
 ## Quick Start
 
-### 1. Clone the repository and install dependencies
+### Requirements
+
+To build and install the Runner (Mac):
+- macOS with Xcode 15 or later (`devicectl` and `atos` included)
+- CocoaPods
+- Python 3 (CLI and Web UI use only the standard library; `--perf` resource sampling requires Python 3.9+ and creates an isolated virtual environment under `tools/launch/.local/tools/` from `tools/requirements.txt` on first use; installing `Pillow` enables pixel-level visual defect checks and thumbnails)
+- A trusted physical iPhone with Developer Mode enabled, or a booted iOS Simulator
+- A valid Apple development signing team (`DEVELOPMENT_TEAM`)
+- Optional: `libimobiledevice` / `ideviceinstaller`
+
+To run on Linux or Windows (with the Runner already installed from a Mac):
+- Python 3 (3.9+ for resource sampling)
+- First run automatically downloads and verifies `go-ios` (and `wintun.dll` on Windows); for offline environments, point `GO_IOS` to a local binary
+- Linux requires `usbmuxd`; Windows requires Apple Mobile Device Support
+
+### 1. Clone and install dependencies
 
 ```bash
-git clone https://github.com/zhoujun94511/Peregrine_ios.git
-cd Peregrine_ios/Peregrine
+git clone https://gitlab.bytescell.net/qa/peregrine_ios.git
+cd peregrine_ios/Peregrine
 pod install
 open Peregrine.xcworkspace
 ```
 
-### 2. Configure code signing
+Configure a valid Apple development team and signing settings for `PeregrineRunner` in Xcode, then return to the repository root.
 
-Open `Peregrine.xcworkspace` in Xcode and configure a valid Apple development team and signing settings for `PeregrineRunner`. If you use your own team, ensure the Runner's Bundle Identifier can be registered by that team.
+### 2. Check environment
 
-### 3. Start the local web launcher
+```bash
+python3 tools/launch/cli.py doctor
+```
 
-From the repository root, run:
+Verifies Xcode, signing certificates, connected devices, the bundled CoreML vision model, and Python dependencies.
+
+### 3. Start the local Web UI
 
 ```bash
 python3 tools/launch/server.py
 ```
 
-The launcher defaults to `http://127.0.0.1:8765/` and also listens on the local network. The terminal prints the LAN address at startup; other computers on the same network can open that address. Set `PEREGRINE_LAUNCH_HOST=127.0.0.1` to accept local connections only. Select the connected iPhone or a booted Simulator, enter the installed app's Bundle ID, set the run duration and action interval, and start the test. On first use, click **通信检查** (communication check) to confirm the Runner works on the target. A physical phone and the Simulator are both supported; differences are in the [handbook](Doc/handbook-en.md#physical-device-and-simulator).
+Listens on `http://127.0.0.1:8765/` and the local network by default (set `PEREGRINE_LAUNCH_HOST=127.0.0.1` for local-only access).
 
 <p align="center">
   <img src="pic/web界面.webp" alt="Peregrine local launch page" width="720">
 </p>
 
-The installed-app list depends on `ideviceinstaller`. If the launcher cannot list apps in your environment, you can run from the command line and provide the Bundle ID directly.
-
-### 4. Or run from the command line
-
-The command line shares its logic with the launcher. Logs are in `tools/launch/.run/`; downloads and per-run results are in `tools/launch/.local/`. From the repository root:
+### 4. Run from the command line
 
 ```bash
-python3 tools/launch/cli.py devices                      # list connected iPhones and booted Simulators
-python3 tools/launch/cli.py apps                         # list apps on the target
-python3 tools/launch/cli.py run --bundle-id com.example.app --duration 10 --export
+python3 tools/launch/cli.py devices
+python3 tools/launch/cli.py apps
+python3 tools/launch/cli.py run \
+  --bundle-id com.example.app \
+  --duration 15 \
+  --perf --shots change --lifecycle-stress 90 --keep 0
 ```
 
-After `run` finishes, it pulls the result files; a physical phone then collects crash logs, a Simulator skips that step. `--export` also writes a zip. `--udid` can be omitted when one target is connected, and the team defaults to the local signing certificate. Other subcommands: `install` (build and install the Runner on a physical phone from a Mac), `check` (communication check), `stub` (stub detection; a Simulator skips the host-side probe), `pull` (pull results), `runs` (list runs), and `export` (bundle a run). See the [handbook](Doc/handbook-en.md#command-line) for all options.
+Common subcommands:
 
-You can also call `xcodebuild` directly from the `Peregrine/` directory:
-
-```bash
-PEREGRINE_BUNDLEID=com.example.app \
-PEREGRINE_DURATION=1 \
-PEREGRINE_THROTTLE=300 \
-xcodebuild test \
-  -workspace Peregrine.xcworkspace \
-  -scheme PeregrineRunner \
-  -destination 'platform=iOS,id=<device-udid>' \
-  -only-testing:PeregrineRunner/PeregrineRunner/testPeregrine \
-  -allowProvisioningUpdates \
-  DEVELOPMENT_TEAM=<team-id>
-```
-
-Replace the Bundle ID, target identifier, and Team ID with your values. A physical-phone UDID is in `xcrun xctrace list devices`; keep the iPhone unlocked and its screen on during the run. For a Simulator, use `-destination 'platform=iOS Simulator,id=<UUID>'`; the UUID is in `xcrun simctl list devices booted`.
+| Command | Description |
+|---|---|
+| `cli.py doctor` | Verify Xcode, signing, device connectivity, bundled vision model, and Python dependencies |
+| `cli.py install` | Build and install the Runner on a physical device from a Mac (for Linux/Windows runs) |
+| `cli.py run` | Run single-app exploration, pull artifacts, collect crashes, and sample resources |
+| `cli.py suite` | Run a multi-app regression suite (forwards to `suite_runner.py`) |
+| `cli.py report <run_dir>` | Generate `repro-report.html`, `repro-cases.json`, and Markdown bug drafts |
+| `cli.py replay <repro-cases.json>` | Replay pre-anomaly action sequences on a physical device |
+| `cli.py memory <run_dir>` | Classify memory curve shape (flat / warmup plateau / sawtooth / leak suspect) |
+| `cli.py diff <before> <after>` | Compare UI screenshots across two runs and output a highlighted HTML diff |
+| `cli.py trend` | Generate cross-run trend alerts and version-to-version comparison dashboards |
+| `cli.py ledger` | Inspect or update the cross-run defect ledger (`open` / `fixed` / `resolved` / `ignored`) |
+| `cli.py vlm-audit <run_dir>` | Optional: run offline multimodal VLM semantic UI auditing on sampled frames |
+| `cli.py devices / apps / check / stub / pull / runs / export` | Device/app listing, communication check, stub probe, artifact pull, and zip export |
 
 ### 5. Run on Linux or Windows
 
-First build the Runner on a Mac and install it on the phone:
+Install the Runner onto the iPhone from a Mac first via `python3 tools/launch/cli.py install`, then connect the phone to a Linux or Windows host. The CLI and Web UI automatically switch to the `go-ios` backend. Re-run `install` on a Mac whenever the Runner signature expires or Runner code changes.
+
+---
+
+## Multi-App Suites & Optional Workflows
+
+### 1. Multi-app regression suite
 
 ```bash
-python3 tools/launch/cli.py install
+python3 tools/launch/suite_runner.py \
+  --config tools/launch/suites/self-6apps-nightly.json \
+  --udid <device-udid> \
+  --team <team-id> \
+  --dsym-dir /path/to/dSYMs \
+  --retries 1 --keep 0 \
+  --webhook "https://open.feishu.cn/open-apis/bot/v2/hook/<your-hook>"
 ```
 
-Then connect the phone to a Linux or Windows computer; the launcher and the CLI work as on the Mac. Without Xcode they run through go-ios, downloaded automatically on first use, and the launcher shows "go-ios" next to its title; on a Mac, choose it with `PEREGRINE_BACKEND=goios` or `cli.py --backend goios`. The go-ios tunnel needed by iOS 17 and later and the developer disk image are prepared before each run. When the Runner's signature expires or Peregrine is updated, run `install` on the Mac again. See the [handbook](Doc/handbook-en.md#running-on-linux-and-windows).
+Supports multi-device parallel execution (`--all-devices` / `--udids`) and automatic GitLab Issue sync (`--gitlab-sync`). Sample suite manifests live in `tools/launch/suites/` (such as `smoke-3apps.json` and `self-6apps-nightly.json`).
 
-### 6. Review the results
+### 2. Pre-suite build fetching (optional)
 
-After a run, inspect:
+Automatically fetch and install the latest test build before a suite run (skips if the same version is already installed; pass `--force-install` to override; falls back to the installed build on fetch failure unless `--strict-fetch` is set):
 
-- `peregrine-coverage.txt` — pages visited and visit counts.
-- `peregrine-events.jsonl` — per-step events, action timing, timeouts, app state changes, and exploration metrics.
-- `run-<time>-device/perf-report.txt` — the sampling report when resource sampling is on: memory peak, memory growth slope per launch, the steps with the largest memory growth, main-thread stalls, and more; see the [handbook](Doc/handbook-en.md#resource-sampling).
-- `tools/launch/.run/` — `tunnel.log`, and install logs on a Mac. Deleting this directory does not download anything again.
-- `tools/launch/.local/rounds/run-<time>/` — that run's log, `device/`, `crash/`, and export zip live in one directory.
-- In the launcher, **打包导出** (export bundle) downloads one zip with the run log, `.xcresult`, crash report, and device result files of the run; **导出日志** (export log) downloads the run log only.
-- `tools/launch/.local/rounds/run-<time>/crash/crash-report.md` — the crash report of the run. It starts with the test device and the app under test, then crash types, counts, call stacks, and the steps before each crash. `cli.py run` writes it automatically; for direct `xcodebuild` runs, generate it with `tools/crash/collect.py`; see the [handbook](Doc/handbook-en.md#crashes-and-anomalies).
+- Local directory or Xcode Archives (matches `CFBundleIdentifier` from `Info.plist` and extracts `dSYMs/` from `.xcarchive` bundles for crash symbolication):
+  ```bash
+  python3 tools/launch/suite_runner.py --config ... --ipa-dir ~/Library/Developer/Xcode/Archives
+  ```
+- Pgyer v2: add `"pgyer_app_key": "<appKey>"` (or `"pgyer_shortcut"`) to a suite entry and provide `PGYER_API_KEY` via environment variable.
+- Direct HTTPS URL or custom hook: add `"ipa_url": "https://..."` (optional `PEREGRINE_BUILD_AUTH_HEADER`) or `"fetch_cmd": "your-fetch-script.sh"` to a suite entry.
 
-## Configuration and Extensibility
+### 3. Declarative pre-steps (optional)
 
-Common configuration variables include:
+Execute fixed setup steps (such as login or picking a test photo) before handing control over to autonomous exploration:
 
-- `PEREGRINE_BUNDLEID` — Bundle ID of the app under test.
-- `PEREGRINE_DURATION` — exploration duration in minutes.
-- `PEREGRINE_THROTTLE` — delay between actions in milliseconds.
-- `PEREGRINE_UI_SOURCE` — UI source mode: `combined`, `screenshot`, or `snapshot`.
-- `PEREGRINE_DATAPORT` — optional data port for instrumented view-tree access. When started from the launch page or `cli.py run`, the target app is checked for the stub first; if it does not answer on the port, the port is not passed for that run.
-- `PEREGRINE_COMMAND_PORT` — optional port for external JSON actions.
+```json
+{
+  "bundle_id": "com.example.app",
+  "duration": 15,
+  "pre_steps": [
+    {"act": "click", "text": "Identify"},
+    {"act": "wait", "duration": 2},
+    {"act": "click", "id": "album_pick_btn"}
+  ]
+}
+```
 
-For detailed options covering page constraints, action sequences, and test steps, see the [handbook](Doc/handbook-en.md). For instrumentation setup, port passing, and protocol details, see the [instrumentation guide](Doc/instrumentation.md).
+You can also pass a standalone JSON file via `cli.py run --pre-steps pre_steps.json`.
+
+### 4. Offline VLM semantic UI audit (optional)
+
+Runs post-session with zero impact on the on-device exploration loop. Deduplicates and samples up to 12 frames from `peregrine-shots.zip` to detect text truncation, overlapping elements, broken images, placeholders (`null` / `NaN` / `TODO`), and untranslated strings:
+
+```bash
+# Audit a completed run
+GEMINI_API_KEY="<key>" python3 tools/launch/cli.py vlm-audit tools/launch/.local/rounds/run-<stamp>
+
+# Or enable during a suite run (OpenAI-compatible APIs also supported via PEREGRINE_VLM_BASE_URL + PEREGRINE_VLM_API_KEY + PEREGRINE_VLM_MODEL)
+PEREGRINE_VLM_API_KEY="<key>" python3 tools/launch/suite_runner.py --config ... --vlm-audit
+```
+
+### 5. Unattended macOS nightly patrol
+
+Run once on a Mac connected to test devices to install user-level LaunchAgents for the persistent Web UI and daily scheduled regression runs (defaults to 02:00; customize with `PEREGRINE_NIGHTLY_HOUR` and `PEREGRINE_NIGHTLY_MINUTE`):
+
+```bash
+PEREGRINE_SUITE_CONFIG=tools/launch/suites/self-6apps-nightly.json \
+PEREGRINE_UDID=<device-udid> \
+PEREGRINE_SUITE_WEBHOOK="https://open.feishu.cn/open-apis/bot/v2/hook/<your-hook>" \
+PEREGRINE_DSYM_DIR="/path/to/dSYMs" \
+PEREGRINE_NIGHTLY_HOUR=2 \
+PEREGRINE_NIGHTLY_MINUTE=0 \
+DEVELOPMENT_TEAM="<team-id>" \
+bash tools/launch/suites/install_nightly.sh install
+```
+
+Check status or uninstall: `bash tools/launch/suites/install_nightly.sh status` / `uninstall` (supports `--dry-run`).
+
+---
+
+## Architecture & Layout
+
+| Component | Responsibility |
+|---|---|
+| `PeregrineRunner` | XCTest entry point delegating requests to the execution layer |
+| `peregrine-runner` | UI capture (AX / screenshot / OCR / CoreML vision), gesture playback, safety gates, recovery, and event logging |
+| `peregrine-behavior` | UIKit-free decision layer: state graph, action selection, anti-stall recovery, scripted schedules (`PGCaseSchedule`), and cross-run reuse |
+| `peregrine-stub` (optional) | Debug-time in-app instrumentation (supports CocoaPods and root `Package.swift` SPM): view tree, stall/thermal diagnostics, and `PGStubNetWatch` network monitoring |
+| `tools/launch/` | Host-side engine: Web UI, CLI, suite orchestration, build fetching, pre-steps, memory/visual/VLM diagnostics, repro reports, defect ledger, trends, and nightly patrol |
+| `tools/crash/` | Device Crash / Jetsam / Hang log collection, stack grouping, and `xcrun atos` symbolication |
+| `tools/vision/` | CoreML detector training pipeline, quality gates, Gold label reviewer, and incremental flywheel |
+
+```text
+.
+├── README.md                          Chinese README
+├── README_en.md                       English README
+├── Package.swift                      Swift Package Manager manifest for PeregrineStub
+├── LICENSE                            MIT License
+├── .github/workflows/                 GitHub Actions offline tests, JS check, and static audit
+├── .gitlab-ci.yml                     GitLab CI pipeline
+├── Doc/                               Handbook, instrumentation guide, vision guide, and roadmap
+├── pic/                               Project logo, flowcharts, and Web UI screenshot
+├── tools/
+│   ├── requirements.txt               Host-side resource sampling dependencies (pymobiledevice3)
+│   ├── crash/collect.py               Device crash collection, grouping, and atos symbolication
+│   ├── scripts/static_audit.py        Repository static audit (boundaries, hygiene, syntax)
+│   ├── vision/                        CoreML detector training, Gold reviewer, and flywheel
+│   └── launch/
+│       ├── cli.py                     Unified CLI entry point
+│       ├── server.py                  Zero-build local Web UI and report/review server
+│       ├── core.py                    Device discovery, Runner install, IPA/xcarchive install, artifact pull
+│       ├── suite_runner.py            Multi-app suite runner, parallel execution, ledger sync, Feishu cards
+│       ├── build_fetch.py             Optional pre-suite build fetcher
+│       ├── pre_steps.py               Optional declarative pre-steps compiler
+│       ├── vlm_audit.py               Optional offline multimodal VLM UI auditor
+│       ├── memory_diagnose.py         Memory curve classification
+│       ├── visual_defects.py          Deterministic blank/black/loading/error screen detection
+│       ├── visual_diff.py             Cross-run UI visual diff generator
+│       ├── repro_report.py            Repro HTML report, repro-cases.json, and replay configs
+│       ├── defect_ledger.py           Cross-run defect fingerprint ledger and auto-resolution
+│       ├── issue_draft.py             Bug draft generator and GitLab Issue sync
+│       ├── regression_report.py       Metrics parser, PASS/WARN/FAIL gates, and baseline diff
+│       ├── trend_report.py            Cross-run trend alerts and version comparison dashboard
+│       ├── perf.py                    Host-side per-second resource and FPS sampling
+│       ├── suites/                    Suite manifests and nightly LaunchAgent installer
+│       ├── web/                       Zero-build Web UI frontend
+│       └── tests/                     Host-side offline unit tests and JS terminal checks
+└── Peregrine/
+    ├── Peregrine.xcworkspace          Xcode workspace
+    ├── PeregrineRunner/               XCTest entry point
+    ├── peregrine-runner/              Execution layer and bundled CoreML model resources
+    ├── peregrine-behavior/            Decision layer and default config (PGBehaviorConfig.bundle)
+    └── peregrine-stub/                Optional in-app instrumentation SDK
+```
+
+---
+
+## Testing & CI
+
+GitHub Actions (`.github/workflows/offline-unit-tests.yml`) and GitLab CI (`.gitlab-ci.yml`) run offline Python unit tests, the launch-terminal JS check, and `static_audit.py --strict` on `main` pushes and PRs/MRs. Run them locally with:
+
+```bash
+PYTHONPATH=tools/launch:tools/launch/tests:tools/vision:tools/crash \
+  python3 -m unittest discover -s tools/launch/tests -p "test_*.py"
+node tools/launch/tests/test_launch_terminal.js
+python3 tools/scripts/static_audit.py --strict
+```
+
+Native Objective-C host tests (`test_stub_hit_test.py`, `test_form_scope.py`, `test_image_exhaustion.py`) run on macOS CI jobs.
+
+---
 
 ## Known Limitations
 
-- Exploration is supported on a physical phone and on the Simulator. Host-side resource sampling, system-crash / Jetsam collection, `install`, and go-ios are available on a physical phone. See [Physical device and Simulator](Doc/handbook-en.md#physical-device-and-simulator).
-- The Runner can be built and signed only on a Mac; Linux and Windows can only run a Runner already installed on the phone.
-- Each run supports one device and one app under test.
-- Screenshot detection segments image regions to identify potential targets; it is not semantic OCR. Complex backgrounds, image-heavy screens, and dense lists can affect target accuracy.
-- Alert, ad, and paywall detection relies on built-in Chinese and English keywords and rules; unusual wording or other languages may not be recognized reliably.
-- `peregrine-stub` is an optional debugging capability. It exposes view-tree data on a device-local port, and the service does not use HTTPS encryption. Use it only in test or debug builds; do not integrate it into production releases.
-- Page naming depends on available UI information. In screenshot-only mode, different screens may not be distinguishable by name; review event logs and exploration metrics as well.
-- Host-side unit tests live under `tools/launch/tests`. GitHub Actions (`.github/workflows/offline-unit-tests.yml`) and GitLab CI (`.gitlab-ci.yml`) run the same 195-test offline subset, the launch-terminal JS check, and `python3 tools/scripts/static_audit.py --strict`. Native Objective-C host tests need macOS and clang.
-- Some China-region devices deny the runner wireless data (`wifi_denied`), so the runner cannot reach the internet. Exploration, the command port, and the stub use on-device ports only and are not affected; only a remote `sceneConfigURL` / `sceneCallback` needs the internet. `testPingNetwork` checks the communication paths; see the [handbook](Doc/handbook-en.md#communication-check).
+- Host-side resource sampling, system crash / Jetsam collection, `install`, and `go-ios` require a physical device; Simulators support UI exploration, stub probing, and event recording.
+- The Runner can only be built and signed on macOS; Linux and Windows run a Runner previously installed on the device.
+- Pure-canvas games (without an accessibility tree and governed by custom game logic) are protected by drag/corner probing, stall restarts, and purchase guards, but reach lower progression depth than native UI apps.
+- Alert, ad, and paywall detection combines visual models with built-in Chinese and English lexicons; uncommon wording or other languages can be added to `exploration-lexicon.json`.
+- `peregrine-stub` is intended for debug or test builds only and should not be shipped in App Store releases; `PGStubNetWatch` does not forward certificate challenges, redirects, or cookies.
+- Some China-region devices deny wireless data to the Runner (`wifi_denied`); exploration, the command port, and the stub use loopback ports and are unaffected, while remote `sceneConfigURL` / `sceneCallback` endpoints require internet access.
+
+---
 
 ## Documentation
 
-- [Handbook](Doc/handbook-en.md) — execution, physical device vs Simulator, environment variables, configuration, result files, crash collection, and resource sampling
-- [Instrumentation guide](Doc/instrumentation.md) — integration, port passing, protocol, and physical-phone / Simulator validation notes
+- [Handbook](Doc/handbook-en.md): execution, physical device vs. Simulator, environment variables, configuration, result files, crash collection, and resource sampling
+- [Instrumentation Guide](Doc/instrumentation.md): CocoaPods / SPM integration, port passing, protocol, and validation notes
+- [Visual Detector & Recovery Guide (Chinese)](Doc/visual-icon-detector-and-recovery-guide.md): external-exit blocking, AX recovery, Apple Vision / CoreML detection, and offline training export (see also [tools/vision/README.md](tools/vision/README.md))
+- [Visual Intelligence Roadmap (Chinese)](Doc/visual-intelligence-roadmap.md): V1 to V4 architecture roadmap
+- [Execution Idle Wait Budget (Chinese)](Doc/execution-wait-20261106.md): XCTest idle wait caps and environment variables
 
 ## License
 
@@ -288,8 +307,6 @@ This project is licensed under the [MIT License](LICENSE).
 
 ## Acknowledgements
 
-- The optional instrumentation component uses a built-in loopback HTTP server on `127.0.0.1` and does not depend on a third-party web library.
-
-- Linux and Windows run the Runner through [go-ios](https://github.com/danielpaulus/go-ios) (MIT License); the Windows tunnel uses the prebuilt `wintun.dll` from [Wintun](https://www.wintun.net/). Both are downloaded from their official locations at run time and are not distributed with this repository.
-
-- Host-side resource sampling uses [pymobiledevice3](https://github.com/doronz88/pymobiledevice3). The pin is in `tools/requirements.txt`; the first sampling run installs it into a separate virtual environment. It is not distributed with this repository.
+- The optional instrumentation component ships with a built-in `127.0.0.1` loopback HTTP server with no third-party web library dependencies.
+- Linux and Windows run the Runner via [go-ios](https://github.com/danielpaulus/go-ios) (MIT); the Windows tunnel uses prebuilt `wintun.dll` from [Wintun](https://www.wintun.net/). Both are downloaded and verified on first use.
+- Host-side resource sampling uses [pymobiledevice3](https://github.com/doronz88/pymobiledevice3); see [tools/requirements.txt](tools/requirements.txt).

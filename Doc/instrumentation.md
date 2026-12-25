@@ -2,7 +2,7 @@
 
 [简体中文](插桩接入.md) · [English](instrumentation.md)
 
-Updated 2026-12-19. The stub (`peregrine-stub` / `PGStub` in the code) lets Peregrine read the view tree inside the app under test, instead of splitting a screenshot. After integration, page names come from view controllers and tap targets come from real controls (including SwiftUI synthetic traits, `UIScrollView` `scroll_at_bottom`/`scroll_at_right` boundary signals, and opt-in non-blocking `WKWebView` visible DOM extraction via `PEREGRINE_STUB_WEBVIEW_DOM=1` with zero default overhead), so exploration is more accurate. `peregrine-stub` strictly keeps a **read-only whitebox observation and diagnostics boundary**, has **zero third-party dependencies** (built-in loopback `127.0.0.1` HTTP/1.1 server, no `GCDWebServer`), and supports both **CocoaPods** and **Swift Package Manager (SPM)**.
+Updated 2026-12-19. The stub (`peregrine-stub` / `PGStub` in the code) lets Peregrine read the view tree inside the app under test, instead of splitting a screenshot. After integration, page names come from view controllers and tap targets come from real controls (including SwiftUI synthetic traits, `UIScrollView` `scroll_at_bottom`/`scroll_at_right` boundary signals, and opt-in non-blocking `WKWebView` visible DOM extraction via `PEREGRINE_STUB_WEBVIEW_DOM=1` with zero default overhead), so exploration is more accurate. `peregrine-stub` strictly keeps a read-only whitebox observation and diagnostics boundary, has zero third-party dependencies (built-in loopback `127.0.0.1` HTTP/1.1 server, no `GCDWebServer`), and supports both CocoaPods and Swift Package Manager (SPM).
 
 The stub is optional. Without it, Peregrine still works, using screenshots and system snapshots. On a Simulator the protocol is the same: the Runner and the app share `127.0.0.1`, and `cli.py stub` / the launch page can also probe Simulator ports and capabilities directly over host `127.0.0.1`. The app under test must be an `iphonesimulator` build. See [Physical device and Simulator](handbook-en.md#physical-device-and-simulator).
 
@@ -16,7 +16,7 @@ Before you start:
 
 ### Step 1: Add the dependency (CocoaPods or SPM)
 
-**Option A: CocoaPods**
+Option A: CocoaPods
 
 In the app's Podfile, add one line to the app target (no `GCDWebServer` or iOS 8 workaround needed):
 
@@ -36,7 +36,7 @@ Then run:
 pod install
 ```
 
-**Option B: Swift Package Manager (SPM)**
+Option B: Swift Package Manager (SPM)
 
 The repository root ships a zero-dependency `Package.swift` exposing library product `PeregrineStub` (iOS 12+):
 
@@ -68,7 +68,7 @@ You can also confirm in Xcode alone: in the app scheme (Product > Scheme > Edit 
 
 ### Step 4: Start exploring
 
-On the launch page, set **数据端口** (data port) to `9797` and click **开始** (start). From the command line, pass `PEREGRINE_DATAPORT`:
+On the launch page, set 数据端口 (data port) to `9797` and click 开始 (start). From the command line, pass `PEREGRINE_DATAPORT`:
 
 ```shell
 PEREGRINE_BUNDLEID=<app Bundle ID> PEREGRINE_DATAPORT=9797 PEREGRINE_DURATION=1 \
@@ -80,7 +80,7 @@ xcodebuild test -workspace Peregrine.xcworkspace -scheme PeregrineRunner \
 
 `stub probe port 9797 alive 1 ... ui stub` means this run is using the stub tree. `alive 0` means the stub was not reached and the run fell back to screenshot recognition. For a Simulator, use `-destination 'platform=iOS Simulator,id=<UUID>'` as well.
 
-On a physical phone, the launch page and `tools/launch/cli.py run` check before the run whether the app under test has the stub and whether that app is answering on the port; the result is the first log line. If the stub is missing or another app owns the port, the data port is not passed and the run uses screenshots. You can also check on its own: click **检测** (probe) next to the data port, or run `python3 tools/launch/cli.py stub --bundle-id <Bundle ID> --dataport 9797`. A Simulator cannot be probed from the host: **检测** is disabled, `cli.py stub` prints `skipped`, and the Runner probes after launch. The result codes are in the [handbook](./handbook-en.md) section "Instrumentation".
+On a physical phone, the launch page and `tools/launch/cli.py run` check before the run whether the app under test has the stub and whether that app is answering on the port; the result is the first log line. If the stub is missing or another app owns the port, the data port is not passed and the run uses screenshots. You can also check on its own: click 检测 (probe) next to the data port, or run `python3 tools/launch/cli.py stub --bundle-id <Bundle ID> --dataport 9797`. A Simulator cannot be probed from the host: 检测 is disabled, `cli.py stub` prints `skipped`, and the Runner probes after launch. The result codes are in the [handbook](./handbook-en.md) section "Instrumentation".
 
 ## 2. Optional: keep some views out of the tree
 

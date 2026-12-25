@@ -14,7 +14,7 @@ Start the launch page from the repository root:
 python3 tools/launch/server.py
 ```
 
-Open `http://127.0.0.1:8765/` or the LAN address printed at startup. Choose a device and an app. Duration is in minutes, throttle in milliseconds. Leave the data port empty to use screenshots. After filling a data port, click **检测** (probe) next to it to restart the app on a physical phone and confirm that its stub answers on that port; the result is shown under the field. A Simulator cannot be probed from the host, so **检测** is disabled and the Runner probes after launch. Click **开始** (start). If a data port is filled and the target is a physical phone, the same probe runs before the start: when the app has no stub, or another app's stub answers on the port, this run does not pass the data port and uses screenshots instead; the reason is the first log line. Closing the page does not stop the test; click **终止** (stop). **通信检查** (communication check) runs `testPingNetwork` below and only needs a device; if a data port is filled, the app under test must also be selected and the stub is checked. Logs and `.xcresult` are stored as `check-<time>`, without pulling device files, collecting crashes, or exporting a bundle.
+Open `http://127.0.0.1:8765/` or the LAN address printed at startup. Choose a device and an app. Duration is in minutes, throttle in milliseconds. Leave the data port empty to use screenshots. After filling a data port, click 检测 (probe) next to it to restart the app on a physical phone and confirm that its stub answers on that port; the result is shown under the field. A Simulator cannot be probed from the host, so 检测 is disabled and the Runner probes after launch. Click 开始 (start). If a data port is filled and the target is a physical phone, the same probe runs before the start: when the app has no stub, or another app's stub answers on the port, this run does not pass the data port and uses screenshots instead; the reason is the first log line. Closing the page does not stop the test; click 终止 (stop). 通信检查 (communication check) runs `testPingNetwork` below and only needs a device; if a data port is filled, the app under test must also be selected and the stub is checked. Logs and `.xcresult` are stored as `check-<time>`, without pulling device files, collecting crashes, or exporting a bundle.
 
 The development team defaults to the local Apple Development certificate. To set it:
 
@@ -26,14 +26,24 @@ Startup opens the local address in the default browser. On a machine without a G
 
 ### Command line
 
-`tools/launch/cli.py` has the same capabilities as the launch page. They share `tools/launch/core.py` and `tools/launch/.run/`: results from the CLI show up on the page and the other way around. From the repository root:
+`tools/launch/cli.py` has the same capabilities as the launch page. They share `tools/launch/core.py`. Logs live in `tools/launch/.run/`, while downloaded tools and per-run results live in `tools/launch/.local/`. From the repository root:
 
 ```shell
 python3 tools/launch/cli.py install [--udid <UDID>] [--team <Team ID>]
 python3 tools/launch/cli.py devices
 python3 tools/launch/cli.py apps [--udid <UDID>]
 python3 tools/launch/cli.py run --bundle-id com.example.app [--duration 10] [--throttle 300] \
-  [--dataport 9797] [--env PEREGRINE_UI_SOURCE=combined] [--export [<path>]] [--shots off|change|all] [--perf] [--keep 20]
+  [--dataport 9797] [--env PEREGRINE_UI_SOURCE=combined] [--export [<path>]] [--shots off|change|all] \
+  [--perf] [--keep 20] [--ipa <path>] [--dsym <path>] [--lifecycle-stress <sec>] [--pre-steps <JSON>]
+python3 tools/launch/cli.py suite --config tools/launch/suites/smoke-3apps.json [--all-devices] [--webhook <URL>]
+python3 tools/launch/cli.py doctor
+python3 tools/launch/cli.py report <run_dir>
+python3 tools/launch/cli.py replay <repro-cases.json>
+python3 tools/launch/cli.py memory <run_dir>
+python3 tools/launch/cli.py diff <before_dir> <after_dir>
+python3 tools/launch/cli.py trend
+python3 tools/launch/cli.py ledger
+python3 tools/launch/cli.py vlm-audit <run_dir>
 python3 tools/launch/cli.py check [--bundle-id com.example.app --dataport 9797]
 python3 tools/launch/cli.py stub --bundle-id com.example.app --dataport 9797
 python3 tools/launch/cli.py pull [--bundle-id com.example.app] [--out <dir>] [--previous]
@@ -41,17 +51,26 @@ python3 tools/launch/cli.py runs
 python3 tools/launch/cli.py export [--run <stamp>] [--out <path>]
 ```
 
-| Subcommand | Role                                                                                                                                                                                                                                                                                                                                                                                                              |
-|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `install`  | Mac with Xcode only: `xcodebuild build-for-testing` builds the Runner, then `devicectl` installs it on a **physical phone**, without running a test. The log is `install-<time>.log`. Rejects a Simulator                                                                                                                                                                                                         |
-| `devices`  | Lists connected iPhones (USB / Network) and, on the `xcode` path, booted Simulators (`Simulator`)                                                                                                                                                                                                                                                                                                                 |
-| `apps`     | Lists user-installed apps on the target: Bundle ID, version, name. Physical phone: `ideviceinstaller` / `ios apps`. Simulator: `simctl listapps`                                                                                                                                                                                                                                                                  |
-| `run`      | One exploration run. Output is printed live and written to `run-<time>.log`; afterwards result files are pulled; crash logs are collected on a physical phone and skipped on a Simulator. `--export` also writes a zip, defaulting to `.run/` when no path is given. When `--shots` is not `off`, a zip is written to `.run/` even without `--export` (unless `--no-collect`). The exit code matches `xcodebuild` |
-| `check`    | Runs `testPingNetwork`. Log and `.xcresult` are stored as `check-<time>` and are not counted as a run                                                                                                                                                                                                                                                                                                             |
-| `stub`     | Checks whether the app under test has the stub and answers on the data port; see "Instrumentation" below. Exit code 0 if usable, otherwise 1. On a Simulator the host-side probe is skipped (`stub check skipped`, exit 0)                                                                                                                                                                                        |
-| `pull`     | Pulls `peregrine-events.jsonl`, `peregrine-coverage.txt`, `peregrine-applet.txt`, and `peregrine-shots.zip` (only when step screenshots are on) from the Runner temp directory; with `--bundle-id` also pulls that app's reuse file; `--previous` pulls the previous-run backup, without the reuse file. Physical phone: `devicectl` / `ios fsync`. Simulator: `simctl get_app_container`                         |
-| `runs`     | Lists each stamp in `.run/` and which artifacts it has (log, xcresult, crash, device)                                                                                                                                                                                                                                                                                                                             |
-| `export`   | Packs one run's log, `.xcresult`, crash report, and device files into `peregrine-run-<time>.zip`, defaulting to the latest run                                                                                                                                                                                                                                                                                    |
+| Subcommand | Role |
+|---|---|
+| `install` | Mac with Xcode only: `xcodebuild build-for-testing` builds the Runner, then `devicectl` installs it on a physical phone, without running a test. The log is `install-<time>.log`. Rejects a Simulator |
+| `devices` | Lists connected iPhones (USB / Network) and, on the `xcode` path, booted Simulators (`Simulator`) |
+| `apps` | Lists user-installed apps on the target: Bundle ID, version, name. Physical phone: `ideviceinstaller` / `ios apps`. Simulator: `simctl listapps` |
+| `run` | One exploration run. Output is printed live and written to `run-<time>.log`; afterwards result files are pulled; crash logs are collected on a physical phone and skipped on a Simulator. `--export` also writes a zip, defaulting to `.local/rounds/` when no path is given. When `--shots` is not `off`, a zip is written to `.local/rounds/` even without `--export` (unless `--no-collect`). Also supports `--ipa`, `--seeds`, `--seed-interval`, `--pause-for-login`, `--net-watch`, `--dsym`, `--lifecycle-stress`, and `--pre-steps`. The exit code matches `xcodebuild` |
+| `suite` | Runs a multi-app real-device regression suite (forwards to `tools/launch/suite_runner.py`), supporting multi-device parallelism, build fetching, defect ledger sync, and Feishu cards |
+| `doctor` | Checks Xcode, signing certificates, device connectivity, bundled vision model, and Python dependencies |
+| `report` | Generates `repro-report.html`, `repro-cases.json`, and Markdown bug drafts for a run directory |
+| `replay` | Replays pre-anomaly action sequences from `repro-cases.json` on a physical device |
+| `memory` | Classifies the app's memory curve (`flat` / `warmup_plateau` / `sawtooth` / `leak_suspect`) |
+| `diff` | Compares UI screenshots across two runs and outputs a highlighted HTML diff |
+| `trend` | Generates cross-run performance, throughput, and memory trend dashboards and version comparisons |
+| `ledger` | Inspects or updates the cross-run defect fingerprint ledger (`open` / `fixed` / `resolved` / `ignored`) |
+| `vlm-audit` | Optional: runs offline multimodal VLM semantic UI auditing on sampled frames of a run |
+| `check` | Runs `testPingNetwork`. Log and `.xcresult` are stored as `check-<time>` and are not counted as a run |
+| `stub` | Checks whether the app under test has the stub and answers on the data port; see "Instrumentation" below. Exit code 0 if usable, otherwise 1. On a Simulator the host-side probe is skipped (`stub check skipped`, exit 0) |
+| `pull` | Pulls `peregrine-events.jsonl`, `peregrine-coverage.txt`, `peregrine-applet.txt`, and `peregrine-shots.zip` (only when step screenshots are on) from the Runner temp directory; with `--bundle-id` also pulls that app's reuse file; `--previous` pulls the previous-run backup, without the reuse file. Physical phone: `devicectl` / `ios fsync`. Simulator: `simctl get_app_container` |
+| `runs` | Lists each stamp in `.run/` and `.local/rounds/` and which artifacts it has (log, xcresult, crash, device) |
+| `export` | Packs one run's log, `.xcresult`, crash report, and device files into `peregrine-run-<time>.zip`, defaulting to the latest run |
 
 Shared rules:
 
@@ -61,7 +80,7 @@ Shared rules:
 - `--env KEY=VALUE` can be repeated for variables the launch page does not expose, such as `PEREGRINE_UI_SOURCE`, `PEREGRINE_COMMAND_PORT`, `PEREGRINE_STRINGS`. `--bundle-id`, `--duration`, `--throttle`, and `--dataport` override the same names in `--env`.
 - `--shots change|all` turns on step screenshots; see "Step screenshots" below. The default is `off`, the same as `PEREGRINE_SHOTS`.
 - `--perf` turns on resource sampling; see "Resource sampling" below. It also sets `PEREGRINE_PERF=1`. A Simulator has no host Instruments path; the variable is still passed to the Runner for stub-side sampling.
-- Before `run`, `.run/` is pruned to the last `--keep` runs (including this one; default 20; 0 means no prune). One run is the `run-<time>.log`, `.xcresult`, `-crash/`, `-device/`, and `peregrine-run-<time>.zip` that share a stamp; `check-<time>` counts as well. `tools/`, `build/`, and `state.json` are left alone. The log prints `runs pruned <n> keep <kept>`. The launch page reads `PEREGRINE_KEEP_RUNS`, default 20.
+- Before `run`, `.local/rounds/` is pruned to the last `--keep` runs (including this one; default 20; 0 means no prune). One run is a `run-<time>/` or `check-<time>/` directory containing the log, `.xcresult`, `device/`, `crash/`, and zip. `.local/tools/`, `.local/devimages/`, `.local/build/`, `.local/state.json`, and `.run/` are left alone. The log prints `runs pruned <n> keep <kept>`. The launch page reads `PEREGRINE_KEEP_RUNS`, default 20.
 - Ctrl+C during `run` only stops the test; result files are still pulled. A physical phone then collects crashes; a Simulator skips that. Add `--no-collect` to skip collection.
 - When `--dataport` is greater than 0, a physical-phone `run` does the same check as `stub` and writes the result as the first log line; if the stub is not usable, this run uses screenshots. A Simulator skips the host-side check and passes the port through. `--no-stub-check` skips the check.
 - When the physical-phone app list cannot be read (for example `ideviceinstaller` is missing), `run` prints `app check skipped` and continues. A Simulator lists apps through `simctl listapps`.
@@ -86,19 +105,19 @@ The physical-phone UDID is the identifier of the target iPhone in `xcrun xctrace
 
 When the launch page or `cli.py` runs a test, the run log does not include XCTest activity lines — the `t =` lines in `xcodebuild` output that record each element query, idle wait, and event synthesis. Activity lines that contain `Assertion Failure` are kept. At the end the log prints `xctest activity hidden <n> lines, see .xcresult`. The full activity tree is in the `.xcresult`; open it in Xcode, or run `xcrun xcresulttool get test-results activities --path <.xcresult path> --test-id PeregrineRunner/testPeregrine`. Each step's action, target, and duration are already in `peregrine-events.jsonl`.
 
-`ui source`, a final `coverage <pages>: ...` and `coverage written`, and `** TEST SUCCEEDED **` mean the test finished. The launch page writes the same output to `tools/launch/.run/run-<time>.log`. After each run it pulls `peregrine-events.jsonl`, `peregrine-coverage.txt`, `peregrine-applet.txt`, `peregrine-shots.zip` (when step screenshots are on), and the app's `peregrine-<Bundle ID>.reuse.json` from the Runner temp directory (physical phone: `xcrun devicectl` on the Xcode path, `ios fsync` on go-ios; Simulator: `simctl get_app_container`) into `run-<time>-device/`, and prints `device files success` plus the file names.
+`ui source`, a final `coverage <pages>: ...` and `coverage written`, and `** TEST SUCCEEDED **` mean the test finished. The launch page writes the same output to `tools/launch/.local/rounds/run-<time>/run-<time>.log`. After each run it pulls `peregrine-events.jsonl`, `peregrine-coverage.txt`, `peregrine-applet.txt`, `peregrine-shots.zip` (when step screenshots are on), and the app's `peregrine-<Bundle ID>.reuse.json` from the Runner temp directory (physical phone: `xcrun devicectl` on the Xcode path, `ios fsync` on go-ios; Simulator: `simctl get_app_container`) into `device/` inside that round directory (with crash reports in `crash/`), and prints `device files success` plus the file names.
 
-A run is one `testPeregrine`: one **开始** on the launch page, one `cli.py run`, or one `xcodebuild test`, until the configured duration ends. Result files are not deleted during a run, except that step screenshots above the limit drop the oldest ones of this run.
+A run is one `testPeregrine`: one 开始 on the launch page, one `cli.py run`, or one `xcodebuild test`, until the configured duration ends. Result files are not deleted during a run, except that step screenshots above the limit drop the oldest ones of this run.
 
 At the start of each run the Runner moves the previous run's event log, coverage, applet result, and step screenshots on the target into `peregrine-previous/` under the Runner temp directory, and deletes an older copy already there. The log prints `previous run keep success <n>`. So `peregrine-events.jsonl` holds only this run, and the target keeps at most this run and the previous one. The reuse file `peregrine-<Bundle ID>.reuse.json` accumulates across runs and is neither moved nor deleted.
 
 If the previous pull failed (`device files failed` in the run log), or you used `xcodebuild` and never pulled: pull with `cli.py pull` before the next run; if the next run has already started, use `cli.py pull --previous`. Starting another run after that deletes this backup.
 
-After the run and collection finish, **打包导出** (export bundle) downloads `peregrine-run-<time>.zip` with this run's log, `.xcresult`, crash report, and device files; **导出日志** (export log) downloads only the run log. Export is disabled while a run or collection is in progress. A Simulator run has no crash-report directory.
+After the run and collection finish, 打包导出 (export bundle) downloads `peregrine-run-<time>.zip` with this run's log, `.xcresult`, crash report, and device files; 导出日志 (export log) downloads only the run log. Export is disabled while a run or collection is in progress. A Simulator run has no crash-report directory.
 
 ### Physical device and Simulator
 
-Peregrine supports a connected, unlocked iPhone, and a **booted** Simulator on a Mac with Xcode using the `xcode` path. Both targets run UI source, actions, recovery, the stub, the command port, the communication check, and pulling files the Runner wrote. `goios`, Linux, and Windows connect only to a physical phone.
+Peregrine supports a connected, unlocked iPhone, and a booted Simulator on a Mac with Xcode using the `xcode` path. Both targets run UI source, actions, recovery, the stub, the command port, the communication check, and pulling files the Runner wrote. `goios`, Linux, and Windows connect only to a physical phone.
 
 To use a Simulator:
 
@@ -134,14 +153,14 @@ The Runner can be built and signed only on a Mac. After it is installed on the p
 go-ios is resolved in this order:
 
 1. The path in `GO_IOS`.
-2. go-ios v1.3.2: on first use, download this platform's `go-ios-<mac|linux|win>.zip` from [GitHub Releases](https://github.com/danielpaulus/go-ios/releases/tag/v1.3.2), check the SHA-256, extract the binary into `tools/launch/.run/tools/go-ios-v1.3.2/<mac|linux|win>/`, and reuse it afterward. Linux picks `ios-amd64` or `ios-arm64` from the CPU.
+2. go-ios v1.3.2: on first use, download this platform's `go-ios-<mac|linux|win>.zip` from [GitHub Releases](https://github.com/danielpaulus/go-ios/releases/tag/v1.3.2), check the SHA-256, extract the binary into `tools/launch/.local/tools/go-ios-v1.3.2/<mac|linux|win>/`, and reuse it afterward. Linux picks `ios-amd64` or `ios-arm64` from the CPU.
 3. If the download fails, use `ios` on `PATH`; if that is missing too, the command errors and prints the download URL.
 
 Downloads prefer the system `curl` (shipped on macOS, Linux, and Windows 10+), using the system's certificates and proxy. If `curl` is missing, Python's own downloader is used; a python.org macOS Python must run its `Install Certificates.command` first. If GitHub is unreachable, download the zip by hand, extract it, and point `GO_IOS` at the binary.
 
 On Windows, the iOS 17+ userspace tunnel needs `wintun.dll`. On first use, `wintun-0.14.1.zip` is also downloaded from [wintun.net](https://www.wintun.net/), checked against its SHA-256, and `bin\<amd64|arm64|x86>\wintun.dll` is placed next to `ios.exe`. You do not put it in `C:\Windows\System32`. If `GO_IOS` points at your own `ios.exe`, put `wintun.dll` in that directory yourself.
 
-Files that fail the checksum are not written. Deleting `tools/launch/.run/tools/` downloads them again on the next run.
+Files that fail the checksum are not written. Deleting `tools/launch/.local/tools/` downloads them again on the next run.
 
 The path is chosen in this order: `PEREGRINE_BACKEND` (`xcode` or `goios`), then `cli.py --backend`; if neither is set, macOS uses `xcode` when `xcodebuild` is found, otherwise `goios`. The launch page shows the path next to its title, and the terminal prints `Peregrine 启动页 <url>（<path>）`.
 
@@ -159,7 +178,7 @@ Differences between go-ios and Xcode:
 
 The device list is `model (iOS version) · link`, for example `iPhone 15 Pro Max (18.6.2) · USB`. A booted Simulator shows as `Simulator`. A renamed phone puts the name before the model. On go-ios, a product type not in `models.py` is shown as-is, for example `iPhone19,1`. A phone that has not paired with this computer is listed separately as "unpaired, trust this computer on the phone first" and does not block the others.
 
-On iOS 17 and later, go-ios needs a tunnel. If `ios tunnel ls` does not list this phone, `ios tunnel start --userspace` is started in the background and waited on for up to 20 seconds. The tunnel stays up after the test for the next run. Each run also runs `ios image auto`: skip when the developer disk image is already mounted, otherwise download and mount it into `tools/launch/.run/devimages/`.
+On iOS 17 and later, go-ios needs a tunnel. If `ios tunnel ls` does not list this phone, `ios tunnel start --userspace` is started in the background and waited on for up to 20 seconds. The tunnel stays up after the test for the next run. Each run also runs `ios image auto`: skip when the developer disk image is already mounted, otherwise download and mount it into `tools/launch/.local/devimages/`.
 
 go-ios 1.0.x and 1.2+ print test results in different formats (Go struct text vs JSON). `runtest.py` parses both, so `GO_IOS` may point at a 1.0.x binary.
 
@@ -176,7 +195,7 @@ The go-ios path has been verified on macOS with a `PATH` that contains only Pyth
 | `stub`           | When `PEREGRINE_BUNDLEID` and `PEREGRINE_DATAPORT` are set, launches the app and probes the stub                                                        | yes when those are set |
 | `internet`       | Reachability: `reachable`, `denied`, or `unreachable`                                                                                                   | see below              |
 
-Each success prints one line, for example `loopback success`, `command server success port 8100`, `stub success port 9797`, `internet success`. When the internet is not required, a misprints `internet denied (not required)` or `internet unreachable (not required)`; when it is required, the parentheses say `required`. A failed internet request also prints `ping network failed HTTP <status> <error>`, once after the wait when the internet is required. If the test case fails, the failure message lists every item.
+Each success prints one line, for example `loopback success`, `command server success port 8100`, `stub success port 9797`, `internet success`. When the internet is not required, a miss prints `internet denied (not required)` or `internet unreachable (not required)`; when it is required, the parentheses say `required`. A failed internet request also prints `ping network failed HTTP <status> <error>`, once after the wait when the internet is required. If the test case fails, the failure message lists every item.
 
 Exploration, the command port, and the stub use 127.0.0.1 only and do not need the internet. Some China-region devices deny the Runner wireless data without a permission dialog; the log is `internet denied`, and exploration is not affected. The internet is required only when `sceneConfigURL` / `sceneCallback` (or the matching environment variables) are set, or when `PEREGRINE_REQUIRE_INTERNET=1`. Then an unreachable internet fails the check; the Runner waits and tries to tap the wireless-data dialog, up to about 75 seconds.
 
@@ -202,7 +221,7 @@ In scheme `PeregrineRunner` the following keys are `${PEREGRINE_*}`, so environm
 | `PEREGRINE_REQUIRE_INTERNET` | `1` makes `testPingNetwork` require a reachable internet                                                                                                                                                                                | `1`                               |
 | `PEREGRINE_SHOTS`            | Step screenshots: `off` (default), `change` (save when the screen fingerprint changes), `all` (save every step)                                                                                                                         | `change`                          |
 | `PEREGRINE_SHOTS_LIMIT`      | Maximum screenshots kept on the target; older ones are dropped. Default 500                                                                                                                                                             | `300`                             |
-| `PEREGRINE_PERF`             | `1` turns on stub-side resource sampling: one `app_perf` read per step, written to the event log. Off by default; no effect without the stub. Host-side sampling is turned on by the launch-page **资源采样** switch or `cli.py run --perf` | `1`                               |
+| `PEREGRINE_PERF`             | `1` turns on stub-side resource sampling: one `app_perf` read per step, written to the event log. Off by default; no effect without the stub. Host-side sampling is turned on by the launch-page 资源采样 switch or `cli.py run --perf` | `1`                               |
 | `PEREGRINE_OCR_FALLBACK` | On-demand Apple Vision OCR fallback. On by default; `0` / `off` disables it | `0` |
 | `PEREGRINE_VISUAL_FINGERPRINT` | On-demand Apple Vision semantic fingerprint. On by default; `0` / `off` disables it | `0` |
 | `PEREGRINE_VISUAL_DETECTOR` | On-demand CoreML icon / ad-close detector. On by default; degrades to a no-op without `.mlmodelc`; `0` / `off` disables it | `0` |
@@ -263,9 +282,9 @@ The end of the run also prints `explore score ...`: steps, screen-change rate, d
 
 ### Step screenshots
 
-For reviewing a run. Off by default. The launch-page **步骤截图** switch, `cli.py run --shots`, or `PEREGRINE_SHOTS` set to `change` saves only when the screen fingerprint differs from the last shot; `all` saves every step. Each shot is scaled to screen points and stored as JPEG (about 30–50 KB). Green boxes are this step's candidates, the red box is the action target, a drag draws its path, and the bottom line is the step number, action, node source, and target text. The file name is `<step>-<action>.jpg`. The step number counts executed steps; skipped steps in `change` mode do not take a file but still consume a step number. `index.jsonl` in the same directory has one line per shot: `step`, `file`, `time` (ms), `act`, `target` (`[left, top, width, height]` in points), `text`, `source`, `activity`, `nodes`, `fingerprint`.
+For reviewing a run. Off by default. The launch-page 步骤截图 switch, `cli.py run --shots`, or `PEREGRINE_SHOTS` set to `change` saves only when the screen fingerprint differs from the last shot; `all` saves every step. Each shot is scaled to screen points and stored as JPEG (about 30–50 KB). Green boxes are this step's candidates, the red box is the action target, a drag draws its path, and the bottom line is the step number, action, node source, and target text. The file name is `<step>-<action>.jpg`. The step number counts executed steps; skipped steps in `change` mode do not take a file but still consume a step number. `index.jsonl` in the same directory has one line per shot: `step`, `file`, `time` (ms), `act`, `target` (`[left, top, width, height]` in points), `text`, `source`, `activity`, `nodes`, `fingerprint`.
 
-Shots are written first to `peregrine-shots/` in the Runner temp directory. The target keeps at most `PEREGRINE_SHOTS_LIMIT` (default 500); older ones are dropped and the log prints `shots limit <n> reached, oldest dropped` once. At the end of the test they are packed into `peregrine-shots.zip` and that directory is deleted (`shots archive success <n>`). A failed pack prints `shots archive failed`, keeps the directory, and on the Xcode path the directory is still pulled. The zip is then pulled with the other result files into `run-<time>-device/` and into the exported `peregrine-run-<time>.zip`.
+Shots are written first to `peregrine-shots/` in the Runner temp directory. The target keeps at most `PEREGRINE_SHOTS_LIMIT` (default 500); older ones are dropped and the log prints `shots limit <n> reached, oldest dropped` once. At the end of the test they are packed into `peregrine-shots.zip` and that directory is deleted (`shots archive success <n>`). A failed pack prints `shots archive failed`, keeps the directory, and on the Xcode path the directory is still pulled. The zip is then pulled with the other result files into `tools/launch/.local/rounds/run-<time>/device/` and into the exported `peregrine-run-<time>.zip`.
 
 Turning shots on adds one scale-and-JPEG per step. In stub mode the step does not screenshot; turning shots on adds one extra screenshot per step.
 
@@ -281,9 +300,9 @@ anomaly summary suspected_crash 2 suspected_crash_restart 0 action_timeout 0 lef
 
 `suspected_crash`, `suspected_crash_restart`, and `action_timeout` are always listed; `left_foreground` and other kinds appear only when they occurred in this run.
 
-The Runner cannot read system crash logs, so it only knows that the process is gone, not why. Types and stacks are filled in by `tools/crash/collect.py` on the computer: it pulls crash logs and Jetsam records for the app under test from a **physical phone** in this run's time window, groups them by exception type and the first 3 useful frames of the crashing thread, and lines them up with the Runner log by time. It needs `idevicecrashreport` and `ideviceinstaller` (Homebrew packages `libimobiledevice` and `ideviceinstaller`). A Simulator has no such path; the log prints `crash collect skipped` and keeps only the Runner's own suspected-crash and timeout counts.
+The Runner cannot read system crash logs, so it only knows that the process is gone, not why. Types and stacks are filled in by `tools/crash/collect.py` on the computer: it pulls crash logs and Jetsam records for the app under test from a physical phone in this run's time window, groups them by exception type and the first 3 useful frames of the crashing thread, and lines them up with the Runner log by time. It needs `idevicecrashreport` and `ideviceinstaller` (Homebrew packages `libimobiledevice` and `ideviceinstaller`). A Simulator has no such path; the log prints `crash collect skipped` and keeps only the Runner's own suspected-crash and timeout counts.
 
-A launch-page or `cli.py run` collects automatically after each physical-phone run. The page shows "collecting device results and crash logs"; on a Simulator it only pulls result files and shows "pulling results". The output is appended to the run log, and the report is written to `tools/launch/.run/run-<time>-crash/`. After a direct `xcodebuild`, from the repository root:
+A launch-page or `cli.py run` collects automatically after each physical-phone run. The page shows "collecting device results and crash logs"; on a Simulator it only pulls result files and shows "pulling results". The output is appended to the run log, and the report is written to `tools/launch/.local/rounds/run-<time>/crash/`. After a direct `xcodebuild`, from the repository root:
 
 ```shell
 python3 tools/crash/collect.py --udid <device UDID> --bundle-id com.example.app \
@@ -317,7 +336,7 @@ To read the app's own view tree, link `peregrine-stub` into the app as in the [i
 
 The data port must belong to the app under test. The stub keeps listening after the app goes to the background, so another stubbed app left in the background can answer on the same port. On a physical phone the launch page and CLI probe before the run; the Runner checks again after its own probe. A Simulator skips the host-side check and the Runner probes after launch.
 
-On a physical phone, the launch-page **检测**, `cli.py stub`, and the pre-run check reach the phone port through `iproxy` / `go-ios forward` (on a Simulator they probe host `127.0.0.1:<port>` directly). They first check whether the port is already occupied: if the target app itself answers, they return immediately with capability metadata; if another stubbed app answers, that process is terminated to free the port; if the port is free, the target app is launched once with `stubPort` and verified via `app_info`:
+On a physical phone, the launch-page 检测, `cli.py stub`, and the pre-run check reach the phone port through `iproxy` / `go-ios forward` (on a Simulator they probe host `127.0.0.1:<port>` directly). They first check whether the port is already occupied: if the target app itself answers, they return immediately with capability metadata; if another stubbed app answers, that process is terminated to free the port; if the port is free, the target app is launched once with `stubPort` and verified via `app_info`:
 
 | Result   | First log line                                                                                 | This run                                                                    |
 |----------|------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
@@ -332,7 +351,7 @@ After a successful probe the Runner sends `app_info`. A Bundle ID matching `PERE
 
 ### Resource sampling
 
-For memory growth and leaks, Jetsam, CPU, stalls, and dropped frames. Off by default. The launch-page **资源采样** choice "采集内存、CPU、帧率" or `cli.py run --perf` starts both paths on a physical phone, for exploration only. Host-side sampling works for any app; stub-side sampling works only in stub mode and also reports main-thread stalls, memory warnings, and thermal state. A Simulator has no Instruments path, so the host prints `perf host skipped`; `--perf` still passes `PEREGRINE_PERF=1` to the Runner for stub-side samples when the stub is up. If either path fails to start, only the reason is printed and the test continues.
+For memory growth and leaks, Jetsam, CPU, stalls, and dropped frames. Off by default. The launch-page 资源采样 choice "采集内存、CPU、帧率" or `cli.py run --perf` starts both paths on a physical phone, for exploration only. Host-side sampling works for any app; stub-side sampling works only in stub mode and also reports main-thread stalls, memory warnings, and thermal state. A Simulator has no Instruments path, so the host prints `perf host skipped`; `--perf` still passes `PEREGRINE_PERF=1` to the Runner for stub-side samples when the stub is up. If either path fails to start, only the reason is printed and the test continues.
 
 | Metric                                                   | Host                                                     | Stub                  |
 |----------------------------------------------------------|----------------------------------------------------------|-----------------------|
@@ -349,13 +368,13 @@ Measured cost (iPhone 15, 6 cores, iOS 26.2, app in the foreground, two runs): h
 
 [pymobiledevice3](https://github.com/doronz88/pymobiledevice3) subscribes to the phone's Instruments `sysmontap`, frame-rate, and `mobilenotifications` services — the same services Xcode Instruments uses — and does not change the app under test. Usage is the same on Mac, Linux, and Windows, over a userspace tunnel to iOS 17 and later, without root or administrator rights, and without Xcode.
 
-- Dependencies are in `tools/requirements.txt`, currently pymobiledevice3 11.42.0. On first use a separate virtual environment is created at `tools/launch/.run/tools/pymobiledevice3-11.42.0/` and installed from that file. Python 3.9 or later is required; time depends on the network; later runs reuse it. You can also run `python3 -m pip install -r tools/requirements.txt` beforehand. `cli.py` waits for the install; the launch page does not, and this run logs `perf host skipped: pymobiledevice3 安装中，完成后下一轮可用` while the test continues. A failed install makes the next run log `perf host skipped: pymobiledevice3 上次安装失败：<reason>；已重新开始安装，完成后下一轮可用`. `PYMOBILEDEVICE3` can point at an already installed `pymobiledevice3` binary.
+- Dependencies are in `tools/requirements.txt`, currently pymobiledevice3 11.42.0. On first use a separate virtual environment is created at `tools/launch/.local/tools/pymobiledevice3-11.42.0/` and installed from that file. Python 3.9 or later is required; time depends on the network; later runs reuse it. You can also run `python3 -m pip install -r tools/requirements.txt` beforehand. `cli.py` waits for the install; the launch page does not, and this run logs `perf host skipped: pymobiledevice3 安装中，完成后下一轮可用` while the test continues. A failed install makes the next run log `perf host skipped: pymobiledevice3 上次安装失败：<reason>；已重新开始安装，完成后下一轮可用`. `PYMOBILEDEVICE3` can point at an already installed `pymobiledevice3` binary.
 - The phone must have completed "Trust This Computer". A phone that has only been used with `devicectl` may not be paired; the log is `perf host skipped: The user refused to trust this computer.` Tap Trust on the phone and run again.
 - Before the run, the executable name is looked up from the Bundle ID and the log prints `perf host start <process>`. Sampling follows that name and attaches to a new process after an app restart. The sampler exits when this run ends, and also when the launch page or `cli.py` is killed. So restarting the launch page mid-test leaves the test running but stops host-side sampling; this run will not write a host summary or sampling report.
 - pymobiledevice3 11.42.0 `notifications` exits on a payload its JSON encoder does not know (for example a date in a memory-level notification). With the auto-installed copy those values are written as `{"$repr": "<raw>"}` and sampling continues. A `PYMOBILEDEVICE3` binary outside that virtual environment does not get this treatment and `notifications` may exit early; see the early-exit line below.
 - On Linux and Windows, iOS 17.0–17.3.1 needs `pymobiledevice3 remote tunneld` started separately as root or Administrator. iOS 17.4 and later do not.
 
-Results go into `run-<time>-device/` and are packed with the device files:
+Results go into `tools/launch/.local/rounds/run-<time>/device/` and are packed with the device files:
 
 | File                 | Contents                                                                                                                                                                                                                                                                                                                                                                                                 |
 |----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -392,7 +411,7 @@ At the end the log prints `perf samples <n> peak_mb <peak> peak_sample <index of
 
 #### Sampling report
 
-After the launch page or `cli.py run --perf` pulls device files, both sampling paths are aligned with event-log steps and written to `run-<time>-device/perf-report.txt`. The log prints `perf report success <path>`; with no samples on either path, `perf report skipped: no samples`. The report includes:
+After the launch page or `cli.py run --perf` pulls device files, both sampling paths are aligned with event-log steps and written to `tools/launch/.local/rounds/run-<time>/device/perf-report.txt`. The log prints `perf report success <path>`; with no samples on either path, `perf report skipped: no samples`. The report includes:
 
 - Memory peak and when it happened, plus the last step before the peak (host).
 - Each launch (each `pid`): start, end, peak memory, and a linear-fit slope in MiB/minute. Launches shorter than 30 seconds have no slope. A slope that stays positive means memory only rose, a starting point for leak work (host).

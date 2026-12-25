@@ -33,7 +33,17 @@ python3 tools/launch/cli.py install [--udid <UDID>] [--team <Team ID>]
 python3 tools/launch/cli.py devices
 python3 tools/launch/cli.py apps [--udid <UDID>]
 python3 tools/launch/cli.py run --bundle-id com.example.app [--duration 10] [--throttle 300] \
-  [--dataport 9797] [--env PEREGRINE_UI_SOURCE=combined] [--export [<路径>]] [--shots off|change|all] [--perf] [--keep 20]
+  [--dataport 9797] [--env PEREGRINE_UI_SOURCE=combined] [--export [<路径>]] [--shots off|change|all] \
+  [--perf] [--keep 20] [--ipa <路径>] [--dsym <路径>] [--lifecycle-stress <秒>] [--pre-steps <JSON>]
+python3 tools/launch/cli.py suite --config tools/launch/suites/smoke-3apps.json [--all-devices] [--webhook <URL>]
+python3 tools/launch/cli.py doctor
+python3 tools/launch/cli.py report <run_dir>
+python3 tools/launch/cli.py replay <repro-cases.json>
+python3 tools/launch/cli.py memory <run_dir>
+python3 tools/launch/cli.py diff <before_dir> <after_dir>
+python3 tools/launch/cli.py trend
+python3 tools/launch/cli.py ledger
+python3 tools/launch/cli.py vlm-audit <run_dir>
 python3 tools/launch/cli.py check [--bundle-id com.example.app --dataport 9797]
 python3 tools/launch/cli.py stub --bundle-id com.example.app --dataport 9797
 python3 tools/launch/cli.py pull [--bundle-id com.example.app] [--out <目录>] [--previous]
@@ -41,17 +51,26 @@ python3 tools/launch/cli.py runs
 python3 tools/launch/cli.py export [--run <时间戳>] [--out <路径>]
 ```
 
-| 子命令       | 作用                                                                                                                                                                                                                                                     |
-|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `install` | 仅限装有 Xcode 的 Mac：`xcodebuild build-for-testing` 编译 Runner，再经 `devicectl` 安装到**真机**，不运行测试。日志存为 `install-<时间>.log`。拒绝模拟器                                                                                                                                 |
-| `devices` | 列出已连接 iPhone（USB / Network）以及 `xcode` 方式下已启动的模拟器（`Simulator`）的 UDID 和名称                                                                                                                                                                                |
-| `apps`    | 列出目标上用户安装的应用：Bundle ID、版本、名称。真机经 `ideviceinstaller` / `ios apps`；模拟器经 `simctl listapps`                                                                                                                                                                |
-| `run`     | 跑一轮探索。输出实时打印并写入 `run-<时间>.log`；结束后拉回结果文件；真机再收集崩溃日志，模拟器跳过。带 `--export` 时再打成 zip，不给路径写到 `.local/rounds/`。`--shots` 不为 `off` 时，未给 `--export` 也打包到 `.local/rounds/`（`--no-collect` 时除外）。退出码与 `xcodebuild` 一致                                                                 |
-| `check`   | 运行 `testPingNetwork`，日志与 `.xcresult` 存为 `check-<时间>`，不计入运行记录                                                                                                                                                                                           |
-| `stub`    | 检测被测应用是否接入插桩、数据端口是否由其应答，结论见下文「插桩」。可用时退出码为 0，否则为 1。模拟器跳过电脑侧探测，打印 `stub check skipped`，退出码为 0                                                                                                                                                            |
-| `pull`    | 从 Runner 临时目录拉回 `peregrine-events.jsonl`、`peregrine-coverage.txt`、`peregrine-applet.txt`、`peregrine-shots.zip`（开启步骤截图时才有），给了 `--bundle-id` 时再拉回该应用的复用文件；加 `--previous` 时改为拉回上一轮备份，不含复用文件。真机经 `devicectl` / `ios fsync`，模拟器经 `simctl get_app_container` |
-| `runs`    | 列出 `.run/` 日志和 `.local/rounds/` 里每一轮的时间戳和已有产物（log、xcresult、crash、device）                                                                                                                                                                                                    |
-| `export`  | 把一轮的日志、`.xcresult`、崩溃报告和设备结果打成 `peregrine-run-<时间>.zip`，默认最近一轮                                                                                                                                                                                         |
+| 子命令 | 作用 |
+|---|---|
+| `install` | 仅限装有 Xcode 的 Mac：`xcodebuild build-for-testing` 编译 Runner，再经 `devicectl` 安装到真机，不运行测试。日志存为 `install-<时间>.log`。拒绝模拟器 |
+| `devices` | 列出已连接 iPhone（USB / Network）以及 `xcode` 方式下已启动的模拟器（`Simulator`）的 UDID 和名称 |
+| `apps` | 列出目标上用户安装的应用：Bundle ID、版本、名称。真机经 `ideviceinstaller` / `ios apps`；模拟器经 `simctl listapps` |
+| `run` | 跑一轮探索。输出实时打印并写入 `run-<时间>.log`；结束后拉回结果文件；真机再收集崩溃日志，模拟器跳过。带 `--export` 时再打成 zip，不给路径写到 `.local/rounds/`。`--shots` 不为 `off` 时，未给 `--export` 也打包到 `.local/rounds/`（`--no-collect` 时除外）。另支持 `--ipa`、`--seeds`、`--seed-interval`、`--pause-for-login`、`--net-watch`、`--dsym`、`--lifecycle-stress`、`--pre-steps`。退出码与 `xcodebuild` 一致 |
+| `suite` | 运行多应用真机回归套件（透传给 `tools/launch/suite_runner.py`），支持多机并行、自动拉包、缺陷台账与飞书告警卡片 |
+| `doctor` | 一键检查 Xcode、签名证书、真机连接、内置视觉模型与 Python 依赖 |
+| `report` | 为指定运行目录生成复现报告 `repro-report.html`、`repro-cases.json` 与 Bug 单 Markdown |
+| `replay` | 根据 `repro-cases.json` 在真机上回放复现异常前置操作路径 |
+| `memory` | 诊断被测应用内存曲线形态（`flat` / `warmup_plateau` / `sawtooth` / `leak_suspect`） |
+| `diff` | 对比两轮运行的同页面 UI 视觉差异，输出红框高亮 HTML 报告 |
+| `trend` | 生成跨轮次性能、吞吐与内存趋势看板 HTML 及相邻版本指标横评 |
+| `ledger` | 查看或更新跨轮缺陷指纹台账（`open` / `fixed` / `resolved` / `ignored`） |
+| `vlm-audit` | 可选：使用多模态 VLM 离线抽帧巡检指定轮次的语义 UI 缺陷（截断、重叠、裂图、占位符等） |
+| `check` | 运行 `testPingNetwork`，日志与 `.xcresult` 存为 `check-<时间>`，不计入运行记录 |
+| `stub` | 检测被测应用是否接入插桩、数据端口是否由其应答，结论见下文「插桩」。可用时退出码为 0，否则为 1。模拟器跳过电脑侧探测，打印 `stub check skipped`，退出码为 0 |
+| `pull` | 从 Runner 临时目录拉回 `peregrine-events.jsonl`、`peregrine-coverage.txt`、`peregrine-applet.txt`、`peregrine-shots.zip`（开启步骤截图时才有），给了 `--bundle-id` 时再拉回该应用的复用文件；加 `--previous` 时改为拉回上一轮备份，不含复用文件。真机经 `devicectl` / `ios fsync`，模拟器经 `simctl get_app_container` |
+| `runs` | 列出 `.run/` 日志和 `.local/rounds/` 里每一轮的时间戳和已有产物（log、xcresult、crash、device） |
+| `export` | 把一轮的日志、`.xcresult`、崩溃报告和设备结果打成 `peregrine-run-<时间>.zip`，默认最近一轮 |
 
 共同约定：
 
@@ -98,7 +117,7 @@ Runner 每轮开始时把上一轮留在目标上的事件日志、覆盖率、a
 
 ### 真机与模拟器
 
-Peregrine 支持已连接、已解锁的 iPhone，也支持装有 Xcode 的 Mac 在 `xcode` 方式下把**已启动**的模拟器当作目标。两种目标都能跑界面识别、动作、恢复、插桩、命令端口、通信检查，以及 Runner 写入后的结果拉回。`goios`、Linux 与 Windows 只能连真机。
+Peregrine 支持已连接、已解锁的 iPhone，也支持装有 Xcode 的 Mac 在 `xcode` 方式下把已启动的模拟器当作目标。两种目标都能跑界面识别、动作、恢复、插桩、命令端口、通信检查，以及 Runner 写入后的结果拉回。`goios`、Linux 与 Windows 只能连真机。
 
 使用模拟器时：
 
@@ -266,7 +285,7 @@ coverage written
 
 用于排查探索过程，默认关闭。启动页「步骤截图」、`cli.py run --shots` 或环境变量 `PEREGRINE_SHOTS` 设为 `change` 时，只在画面指纹与上一张不同时保存；设为 `all` 时每步保存。每张截图缩放到屏幕点数大小，存为 JPEG（约 30 至 50 KB），绿色框为该步的候选块，红色框为本步操作的目标，拖动画出路径，底部一行为步数、动作、节点来源和目标文字。文件名为 `<步数>-<动作>.jpg`，步数按实际执行的步骤计，`change` 模式下跳过的步骤不占文件但占步数。同一目录的 `index.jsonl` 每行对应一张截图，字段为 `step`、`file`、`time`（毫秒时间戳）、`act`、`target`（`[left, top, width, height]`，单位为点）、`text`、`source`、`activity`、`nodes`、`fingerprint`。
 
-截图先写在 Runner 临时目录的 `peregrine-shots/`，目标上最多保留 `PEREGRINE_SHOTS_LIMIT` 张（默认 500），超出时删除最早的，日志打印一次 `shots limit <张数> reached, oldest dropped`。测试结束时打包为 `peregrine-shots.zip` 并删除该目录，日志打印 `shots archive success <张数>`；打包失败时打印 `shots archive failed`，目录保留，Xcode 方式下照常拉回该目录。随后与其他结果文件一起拉回 `run-<时间>-device/`，并打入导出的 `peregrine-run-<时间>.zip`。
+截图先写在 Runner 临时目录的 `peregrine-shots/`，目标上最多保留 `PEREGRINE_SHOTS_LIMIT` 张（默认 500），超出时删除最早的，日志打印一次 `shots limit <张数> reached, oldest dropped`。测试结束时打包为 `peregrine-shots.zip` 并删除该目录，日志打印 `shots archive success <张数>`；打包失败时打印 `shots archive failed`，目录保留，Xcode 方式下照常拉回该目录。随后与其他结果文件一起拉回 `tools/launch/.local/rounds/run-<时间>/device/`，并打入导出的 `peregrine-run-<时间>.zip`。
 
 开启截图后每步多一次缩放与 JPEG 编码；插桩模式下本步不截屏，开启截图后每步额外截屏一次。
 
@@ -282,7 +301,7 @@ anomaly summary suspected_crash 2 suspected_crash_restart 0 action_timeout 0 lef
 
 `suspected_crash`、`suspected_crash_restart`、`action_timeout` 总是列出；`left_foreground` 等其他类型只在本轮发生过时列出。
 
-Runner 读不到系统崩溃日志，所以只知道“进程没了”，不知道原因。崩溃类型和调用栈由 Mac 上的 `tools/crash/collect.py` 补齐：它从**真机**拉取本轮时间段内被测应用的崩溃日志和内存超限（Jetsam）记录，按异常类型和崩溃线程前 3 个有效栈帧去重计数，再按时间对上 Runner 日志里的操作路径。需要 `idevicecrashreport` 与 `ideviceinstaller`（Homebrew 安装 `libimobiledevice` 与 `ideviceinstaller`）。模拟器没有这条通道，结束后日志打印 `crash collect skipped`，只保留 Runner 自己的疑似崩溃与超时计数。
+Runner 读不到系统崩溃日志，所以只知道“进程没了”，不知道原因。崩溃类型和调用栈由 Mac 上的 `tools/crash/collect.py` 补齐：它从真机拉取本轮时间段内被测应用的崩溃日志和内存超限（Jetsam）记录，按异常类型和崩溃线程前 3 个有效栈帧去重计数，再按时间对上 Runner 日志里的操作路径。需要 `idevicecrashreport` 与 `ideviceinstaller`（Homebrew 安装 `libimobiledevice` 与 `ideviceinstaller`）。模拟器没有这条通道，结束后日志打印 `crash collect skipped`，只保留 Runner 自己的疑似崩溃与超时计数。
 
 通过启动页或 `cli.py run` 运行时，真机每轮结束后自动收集，启动页状态显示「正在收集设备结果和崩溃日志」；模拟器只拉回结果文件，状态为「正在拉回结果」。报告写入 `tools/launch/.local/rounds/run-<时间>/crash/`。直接调用 `xcodebuild` 时，在仓库根目录执行：
 
@@ -356,7 +375,7 @@ Runner 探活成功后再发 `app_info`：Bundle ID 与 `PEREGRINE_BUNDLEID` 一
 - pymobiledevice3 11.42.0 的 `notifications` 命令遇到无法转成 JSON 的通知内容（例如系统内存级别通知中的日期）会退出。使用自动安装的 pymobiledevice3 时，这类内容记为 `{"$repr": "<原始内容>"}`，采样不中断；用 `PYMOBILEDEVICE3` 指定的可执行文件不在虚拟环境中时无此处理，`notifications` 可能提前退出，见下文的提前退出提示。
 - Linux 与 Windows 上，iOS 17.0 至 17.3.1 需要以 root 或管理员身份另行运行 `pymobiledevice3 remote tunneld`；iOS 17.4 及以上无此要求。
 
-结果写入 `run-<时间>-device/`，随设备结果一起打包导出：
+结果写入 `tools/launch/.local/rounds/run-<时间>/device/`，随设备结果一起打包导出：
 
 | 文件                   | 内容                                                                                                                                                                                                                                                    |
 |----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -393,7 +412,7 @@ Runner 探活成功后再发 `app_info`：Bundle ID 与 `PEREGRINE_BUNDLEID` 一
 
 #### 采样报告
 
-启动页或 `cli.py run --perf` 拉回设备结果后，把两路采样与事件日志的操作步骤按时间对齐，写入 `run-<时间>-device/perf-report.txt`，日志打印 `perf report success <路径>`；两路都没有样本时打印 `perf report skipped: no samples`。报告包括：
+启动页或 `cli.py run --perf` 拉回设备结果后，把两路采样与事件日志的操作步骤按时间对齐，写入 `tools/launch/.local/rounds/run-<时间>/device/perf-report.txt`，日志打印 `perf report success <路径>`；两路都没有样本时打印 `perf report skipped: no samples`。报告包括：
 
 - 内存峰值及其时刻，以及峰值前最近执行的一步操作（电脑端）。
 - 每次启动（每个 `pid`）的起始、结束与峰值内存，以及按线性拟合算出的增长斜率（MiB/分钟）；持续不足 30 秒的启动不计斜率。斜率持续为正说明内存只涨不降，是排查泄漏的起点（电脑端）。
