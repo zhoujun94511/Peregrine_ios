@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="pic/logo-192.png" width="96" height="96" alt="Peregrine logo">
+<img src="https://cdn.jsdelivr.net/gh/zhoujun94511/Peregrine_ios@main/pic/logo-192.png" width="96" height="96" alt="Peregrine logo">
 
 # Peregrine
 
@@ -31,7 +31,7 @@ The exploration loop runs on-device, combining XCTest accessibility snapshots, A
 ## How It Works
 
 <p align="center">
-  <img src="pic/ios-overnight-flow-en.webp" alt="Overnight iOS test exploration flow" width="960">
+  <img src="https://cdn.jsdelivr.net/gh/zhoujun94511/Peregrine_ios@main/pic/ios-overnight-flow-en.webp" alt="Overnight iOS test exploration flow" width="960">
 </p>
 
 ---
@@ -97,7 +97,7 @@ python3 tools/launch/server.py
 Listens on `http://127.0.0.1:8765/` and the local network by default (set `PEREGRINE_LAUNCH_HOST=127.0.0.1` for local-only access).
 
 <p align="center">
-  <img src="pic/web界面.webp" alt="Peregrine local launch page" width="720">
+  <img src="https://cdn.jsdelivr.net/gh/zhoujun94511/Peregrine_ios@main/pic/web-ui.webp" alt="Peregrine local launch page" width="720">
 </p>
 
 ### 4. Run from the command line

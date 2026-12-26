@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="pic/logo-192.png" width="96" height="96" alt="Peregrine logo">
+<img src="https://cdn.jsdelivr.net/gh/zhoujun94511/Peregrine_ios@main/pic/logo-192.png" width="96" height="96" alt="Peregrine logo">
 
 # Peregrine
 
@@ -31,7 +31,7 @@ Peregrine 可在已连接的 iPhone 或已启动的 iOS 模拟器上自主探索
 ## 工作方式
 
 <p align="center">
-  <img src="pic/ios-overnight-flow-zh.webp" alt="iOS 夜间自动化探索流程" width="960">
+  <img src="https://cdn.jsdelivr.net/gh/zhoujun94511/Peregrine_ios@main/pic/ios-overnight-flow-zh.webp" alt="iOS 夜间自动化探索流程" width="960">
 </p>
 
 ---
@@ -97,7 +97,7 @@ python3 tools/launch/server.py
 默认监听 `http://127.0.0.1:8765/` 及局域网（仅本机访问可设 `PEREGRINE_LAUNCH_HOST=127.0.0.1`）。
 
 <p align="center">
-  <img src="pic/web界面.webp" alt="Peregrine 本地启动页" width="720">
+  <img src="https://cdn.jsdelivr.net/gh/zhoujun94511/Peregrine_ios@main/pic/web-ui.webp" alt="Peregrine 本地启动页" width="720">
 </p>
 
 ### 4. 命令行单轮运行
