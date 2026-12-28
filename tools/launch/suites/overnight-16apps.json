@@ -1,0 +1,22 @@
+{
+  "name": "overnight-16apps",
+  "description": "4.5-hour overnight stress matrix across 16 verified apps (pure-canvas games, heavy ads, video/short-drama, deep feeds, readers/forms, and in-house AI identifier apps) with lifecycle stress enabled.",
+  "apps": [
+    {"bundle_id": "com.happyelements.1OSAnimal", "duration": 20, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.kiloo.subwaysurf.cn", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.puzzle.merge.fruits.watermelon.drop", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.wepie.snakegame", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "tv.danmaku.bilianime", "duration": 20, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.chenglie.mrdj", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.storymatrix.drama", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.netease.cloudmusic", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.xingin.discover", "duration": 20, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.zhihu.ios", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.sina.weibo", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.dragon.read", "duration": 20, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.bloombuilt.dayone-ios", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.example.artapp", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.example.foodapp", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.example.craftapp", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90}
+  ]
+}

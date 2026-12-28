@@ -1,0 +1,33 @@
+{
+  "train_unified_detector": {
+    "macro_f1": 0.4010,
+    "gt_macro_f1": 0.4010,
+    "eval_gold_images": 66,
+    "eval_conf": 0.35,
+    "close_icon": {"precision": 0.9000, "recall": 0.8182, "tp": 9, "fp": 1, "fn": 2},
+    "model": "V6 Pure-ANE HGNetv2-HybridEnc-TAL-DFL 384x640 INT8 (6.21MB) + 64x64 Icon Refiner V3 INT8 (1.63MB) (97d95a5)",
+    "note": "Promoted V6 Pure-ANE + Refiner V3 baseline on repaired 66-image Gold Val (29-app real-device soak verified); blocks legacy RetinaNet downgrade"
+  },
+  "vision_flywheel": {
+    "macro_f1": 0.4010,
+    "gt_macro_f1": 0.4010,
+    "eval_gold_images": 66,
+    "eval_conf": 0.35,
+    "close_icon": {"precision": 0.9000, "recall": 0.8182, "tp": 9, "fp": 1, "fn": 2},
+    "model": "V6 Pure-ANE HGNetv2-HybridEnc-TAL-DFL 384x640 INT8 (6.21MB) + 64x64 Icon Refiner V3 INT8 (1.63MB) (97d95a5)",
+    "note": "Aligned V6 Pure-ANE + Refiner V3 monotonic promotion floor"
+  },
+  "train_v6_ane_detector": {
+    "macro_f1": 0.4010,
+    "gt_macro_f1": 0.4010,
+    "single_stage_gt_macro_f1": 0.3367,
+    "eval_gold_images": 66,
+    "eval_conf": 0.35,
+    "prop_conf": 0.15,
+    "refiner_thresh": 0.92,
+    "size_mb": 6.21,
+    "refiner_size_mb": 1.63,
+    "close_icon": {"precision": 0.9000, "recall": 0.8182, "tp": 9, "fp": 1, "fn": 2},
+    "model": "V6 Pure-ANE HGNetv2-HybridEnc-TAL-DFL 384x640 INT8 c15 + Refiner V3 INT8 (97d95a5)"
+  }
+}

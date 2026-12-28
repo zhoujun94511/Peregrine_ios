@@ -1,0 +1,16 @@
+PODS:
+  - peregrine-stub (0.2.0)
+
+DEPENDENCIES:
+  - peregrine-stub (from `..`)
+
+EXTERNAL SOURCES:
+  peregrine-stub:
+    :path: ".."
+
+SPEC CHECKSUMS:
+  peregrine-stub: 76c237f2f67005fff6e4623ab0beac2becef02af
+
+PODFILE CHECKSUM: 0345d12304fcac3b585eb5ced8fd024fd39f9801
+
+COCOAPODS: 1.17.0

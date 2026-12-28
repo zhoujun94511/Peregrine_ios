@@ -1,0 +1,23 @@
+PODS:
+  - peregrine-stub (0.2.0)
+  - peregrine/peregrine-behavior (0.2.0)
+  - peregrine/peregrine-runner (0.2.0):
+    - peregrine/peregrine-behavior
+
+DEPENDENCIES:
+  - peregrine-stub (from `./`)
+  - peregrine/peregrine-runner (from `./`)
+
+EXTERNAL SOURCES:
+  peregrine:
+    :path: "./"
+  peregrine-stub:
+    :path: "./"
+
+SPEC CHECKSUMS:
+  peregrine: c11d89274d136ca793d2f43890d06cb49a251a10
+  peregrine-stub: 76c237f2f67005fff6e4623ab0beac2becef02af
+
+PODFILE CHECKSUM: 2b66c0a8a1126ea121295b63209debcd02e95fa8
+
+COCOAPODS: 1.17.0

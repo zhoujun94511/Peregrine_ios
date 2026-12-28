@@ -1,0 +1,12 @@
+{
+  "name": "self-6apps-nightly",
+  "description": "90-minute unattended nightly sentinel for all 6 in-house AI identifier apps (DemoArt, DemoFood, DemoCraft, DemoPlant, DemoBird, DemoCard) with perf sampling, change shots, and 90s lifecycle stress.",
+  "apps": [
+    {"bundle_id": "com.example.artapp", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.example.foodapp", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.example.craftapp", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.example.plantapp", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.example.birdapp", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90},
+    {"bundle_id": "com.example.cardapp", "duration": 15, "perf": true, "shots": "change", "lifecycle_stress": 90}
+  ]
+}

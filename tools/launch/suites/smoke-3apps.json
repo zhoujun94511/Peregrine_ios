@@ -1,0 +1,9 @@
+{
+  "name": "smoke-3apps",
+  "description": "15-minute fast real-device smoke suite covering heavy ads, 3D game canvas, and lightweight utility baseline.",
+  "apps": [
+    {"bundle_id": "com.puzzle.merge.fruits.watermelon.drop", "duration": 5, "perf": true, "shots": "change"},
+    {"bundle_id": "com.kiloo.subwaysurf.cn", "duration": 5, "perf": true, "shots": "change"},
+    {"bundle_id": "com.example.artapp", "duration": 5, "perf": true, "shots": "change"}
+  ]
+}

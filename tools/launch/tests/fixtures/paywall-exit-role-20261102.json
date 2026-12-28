@@ -1,0 +1,1168 @@
+{
+  "task_id": "run_20261102_122443",
+  "source": "tools/launch/.local/ad-exit-20261102/binding-query-v1/mangogo/device/peregrine-observations.jsonl",
+  "source_sha256": "c06c09c371673921ebb9509b3f1e6b16bcc1eaeeea77aa1f3d3f68339dfc74ac",
+  "gate_input_and_actual_decision": {
+    "uptime": 40127.56141454167,
+    "sequence": 1099,
+    "trace_version": 1,
+    "task_id": "run_20261102_122443",
+    "payload": {
+      "outside_after": false,
+      "call_id": "F47F9586-1B2A-4DB0-B7C3-01816B11581E",
+      "gate": "overlay",
+      "decision": {
+        "operate": {
+          "restartSource": null,
+          "queryIdentifier": null,
+          "pos": [
+            33,
+            641,
+            30,
+            30
+          ],
+          "queryText": null,
+          "aid": "",
+          "present": true,
+          "path": null,
+          "exactTarget": false,
+          "throttle": 0,
+          "text": "vip.benefits.cancel.anytime",
+          "sid": "",
+          "act": "CLICK",
+          "waitTime": 0,
+          "recoverySource": null,
+          "restartID": null,
+          "name": "Image"
+        },
+        "action": 1,
+        "outcomeScene": "paywall"
+      },
+      "frame": {
+        "activity": "com.newdramas.mangogo",
+        "captureStartedAt": 40127.208494625,
+        "complete": true,
+        "correctionDone": true,
+        "fingerprint": "4a83d5c6113bf801",
+        "hierarchyInspected": true,
+        "hierarchyUnread": false,
+        "nodes": [
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "sub.vip.page.bg",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/0",
+              "version": 1
+            },
+            "path": "Image[0]",
+            "rect": [
+              -203,
+              0,
+              862,
+              400
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "nav.icon.back",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/1",
+              "version": 1
+            },
+            "path": "Button[0]",
+            "rect": [
+              10,
+              59,
+              44,
+              44
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Button",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": false,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": false,
+            "label": "VIP 中心",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/2",
+              "version": 1
+            },
+            "path": "StaticText[0]",
+            "rect": [
+              162,
+              70,
+              68,
+              21
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "StaticText",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": false,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": false,
+            "label": "",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4",
+              "version": 1
+            },
+            "path": "ScrollView[0]",
+            "rect": [
+              0,
+              103,
+              393,
+              749
+            ],
+            "scrollable": true,
+            "sheet": false,
+            "type": "ScrollView",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": false,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": false,
+            "label": "VIP 會員",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/3",
+              "version": 1
+            },
+            "path": "StaticText[3]",
+            "rect": [
+              37,
+              189,
+              82,
+              26
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "StaticText",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "sub.vip.banner.wave",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/5",
+              "version": 1
+            },
+            "path": "Image[1]",
+            "rect": [
+              23,
+              151,
+              505,
+              90
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "sub.vip.banner.bg2",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/7",
+              "version": 1
+            },
+            "path": "Image[2]",
+            "rect": [
+              23,
+              151,
+              347,
+              130
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "sub.vip.banner.v",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/8",
+              "version": 1
+            },
+            "path": "Image[3]",
+            "rect": [
+              180,
+              151,
+              184,
+              130
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "sub.vip.badge.right",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/9",
+              "version": 1
+            },
+            "path": "Image[4]",
+            "rect": [
+              324,
+              151,
+              46,
+              23
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": false,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": false,
+            "label": "VIP 會員",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/14",
+              "version": 1
+            },
+            "path": "StaticText[8]",
+            "rect": [
+              40,
+              331,
+              80,
+              25
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "StaticText",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "sub.vip.banner.wave",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/16",
+              "version": 1
+            },
+            "path": "Image[5]",
+            "rect": [
+              26,
+              294,
+              495,
+              88
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "sub.vip.banner.bg2",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/18",
+              "version": 1
+            },
+            "path": "Image[6]",
+            "rect": [
+              26,
+              294,
+              340,
+              127
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "sub.vip.banner.v",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/19",
+              "version": 1
+            },
+            "path": "Image[7]",
+            "rect": [
+              180,
+              294,
+              180,
+              127
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "sub.vip.badge.right",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/20",
+              "version": 1
+            },
+            "path": "Image[8]",
+            "rect": [
+              321,
+              294,
+              45,
+              22
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "vip.section.leaf.left",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/21",
+              "version": 1
+            },
+            "path": "Image[9]",
+            "rect": [
+              140,
+              463,
+              14,
+              24
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": false,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": false,
+            "label": "VIP 福利",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/22",
+              "version": 1
+            },
+            "path": "StaticText[11]",
+            "rect": [
+              161,
+              464,
+              69,
+              21
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "StaticText",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "vip.section.leaf.right",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/23",
+              "version": 1
+            },
+            "path": "Image[10]",
+            "rect": [
+              239,
+              463,
+              14,
+              24
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "vip.benefits.adfree",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/24",
+              "version": 1
+            },
+            "path": "Image[11]",
+            "rect": [
+              33,
+              545,
+              30,
+              30
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "vip.benefits.unlimited",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/26",
+              "version": 1
+            },
+            "path": "Image[12]",
+            "rect": [
+              33,
+              593,
+              30,
+              30
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "vip.benefits.cancel.anytime",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/28",
+              "version": 1
+            },
+            "path": "Image[13]",
+            "rect": [
+              33,
+              641,
+              30,
+              30
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "vip.benefits.profile",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/30",
+              "version": 1
+            },
+            "path": "Image[14]",
+            "rect": [
+              33,
+              689,
+              30,
+              30
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "vip.benefits.star",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/32",
+              "version": 1
+            },
+            "path": "Image[15]",
+            "rect": [
+              33,
+              737,
+              30,
+              30
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "vip.benefits.bg",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/4/0/34",
+              "version": 1
+            },
+            "path": "Image[16]",
+            "rect": [
+              15,
+              523,
+              363,
+              266
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "$17.99",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/5",
+              "version": 1
+            },
+            "path": "Button[2]",
+            "rect": [
+              15,
+              729,
+              175,
+              56
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Button",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "btn_bg_right",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": "0/0/0/0/0/0/1/0/0/0/0/5",
+              "path": "0/0/0/0/0/0/1/0/0/0/0/5/0",
+              "version": 1
+            },
+            "path": "Image[17]",
+            "rect": [
+              15,
+              729,
+              175,
+              56
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": false,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": false,
+            "label": "$17.99",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": "0/0/0/0/0/0/1/0/0/0/0/5",
+              "path": "0/0/0/0/0/0/1/0/0/0/0/5/2",
+              "version": 1
+            },
+            "path": "StaticText[18]",
+            "rect": [
+              15,
+              729,
+              175,
+              56
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "StaticText",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "In-app purchase",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": null,
+              "path": "0/0/0/0/0/0/1/0/0/0/0/7",
+              "version": 1
+            },
+            "path": "Button[3]",
+            "rect": [
+              202,
+              729,
+              175,
+              56
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Button",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "btn_bg_inapp",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": "0/0/0/0/0/0/1/0/0/0/0/7",
+              "path": "0/0/0/0/0/0/1/0/0/0/0/7/0",
+              "version": 1
+            },
+            "path": "Image[19]",
+            "rect": [
+              202,
+              729,
+              175,
+              56
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": true,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": true,
+            "label": "payment_button_shimmer",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": "0/0/0/0/0/0/1/0/0/0/0/7",
+              "path": "0/0/0/0/0/0/1/0/0/0/0/7/1",
+              "version": 1
+            },
+            "path": "Image[20]",
+            "rect": [
+              128,
+              729,
+              74,
+              56
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "Image",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          },
+          {
+            "children": [],
+            "clickable": false,
+            "controller": "",
+            "enabled": true,
+            "geometry": null,
+            "hit_test": null,
+            "identifier": "",
+            "interactive": false,
+            "label": "In-app purchase",
+            "nodeVersion": 6,
+            "ownership": {
+              "basis": "public_snapshot",
+              "generation": "582FD83E-5EFA-4FCA-9F51-86C0BF10FFEC",
+              "ownerPath": "0/0/0/0/0/0/1/0/0/0/0/7",
+              "path": "0/0/0/0/0/0/1/0/0/0/0/7/2",
+              "version": 1
+            },
+            "path": "StaticText[20]",
+            "rect": [
+              202,
+              729,
+              175,
+              56
+            ],
+            "scrollable": false,
+            "sheet": false,
+            "type": "StaticText",
+            "value": "",
+            "visibility": {
+              "basis": "public_snapshot",
+              "state": "unknown",
+              "version": 1
+            },
+            "visible": true
+          }
+        ],
+        "observationID": "5DABC778-F166-400E-87CE-110CC1D9BF91",
+        "outside": false,
+        "pixelNodes": null,
+        "pixelSize": [
+          1178,
+          2556
+        ],
+        "screenSize": [
+          393,
+          852
+        ],
+        "source": "snapshot",
+        "treeIntegrity": {
+          "reasons": {},
+          "rejected_subtrees": 0,
+          "scope": "parsed_tree",
+          "status": "valid",
+          "version": 1
+        },
+        "usePoints": true
+      }
+    },
+    "kind": "gate_result"
+  },
+  "independent_expected_role": "Use the explicit top navigation back control; membership benefit content is not an exit action.",
+  "observed_actual_click_rect": [
+    33,
+    641,
+    30,
+    30
+  ],
+  "observed_back_control_rect": [
+    10,
+    59,
+    44,
+    44
+  ]
+}

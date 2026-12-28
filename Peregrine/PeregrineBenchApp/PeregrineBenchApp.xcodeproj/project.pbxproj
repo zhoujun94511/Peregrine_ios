@@ -1,0 +1,249 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A001 /* AppDelegate.swift */; };
+		C002 /* BenchOracle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A002 /* BenchOracle.swift */; };
+		C003 /* UIKitBenchViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A003 /* UIKitBenchViewController.swift */; };
+		C004 /* SwiftUIBenchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A004 /* SwiftUIBenchView.swift */; };
+		C005 /* WebViewBenchViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A005 /* WebViewBenchViewController.swift */; };
+		C006 /* CustomCanvasBenchViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A006 /* CustomCanvasBenchViewController.swift */; };
+		C007 /* DynamicFeedBenchViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A007 /* DynamicFeedBenchViewController.swift */; };
+		C008 /* ModalFormBenchViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A008 /* ModalFormBenchViewController.swift */; };
+		E5E996004557AF48D2BAA7CC /* libPods-PeregrineBenchApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F34221C53EAC75E29510F0E7 /* libPods-PeregrineBenchApp.a */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A002 /* BenchOracle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BenchOracle.swift; sourceTree = "<group>"; };
+		A003 /* UIKitBenchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitBenchViewController.swift; sourceTree = "<group>"; };
+		A004 /* SwiftUIBenchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUIBenchView.swift; sourceTree = "<group>"; };
+		A005 /* WebViewBenchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewBenchViewController.swift; sourceTree = "<group>"; };
+		A006 /* CustomCanvasBenchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCanvasBenchViewController.swift; sourceTree = "<group>"; };
+		A007 /* DynamicFeedBenchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DynamicFeedBenchViewController.swift; sourceTree = "<group>"; };
+		A008 /* ModalFormBenchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModalFormBenchViewController.swift; sourceTree = "<group>"; };
+		A009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A010 /* PeregrineBenchApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PeregrineBenchApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D3323479BDE5AF3F58DF5DE5 /* Pods-PeregrineBenchApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PeregrineBenchApp.debug.xcconfig"; path = "Target Support Files/Pods-PeregrineBenchApp/Pods-PeregrineBenchApp.debug.xcconfig"; sourceTree = "<group>"; };
+		F34221C53EAC75E29510F0E7 /* libPods-PeregrineBenchApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-PeregrineBenchApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E5E996004557AF48D2BAA7CC /* libPods-PeregrineBenchApp.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4A5C4FCF4979B29BFD93D0C8 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				D3323479BDE5AF3F58DF5DE5 /* Pods-PeregrineBenchApp.debug.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
+		CEDFEA0DAA0784A7CA04D1E8 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F34221C53EAC75E29510F0E7 /* libPods-PeregrineBenchApp.a */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		D000 = {
+			isa = PBXGroup;
+			children = (
+				D001 /* Sources */,
+				A009 /* Info.plist */,
+				D002 /* Products */,
+				4A5C4FCF4979B29BFD93D0C8 /* Pods */,
+				CEDFEA0DAA0784A7CA04D1E8 /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		D001 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A001 /* AppDelegate.swift */,
+				A002 /* BenchOracle.swift */,
+				A003 /* UIKitBenchViewController.swift */,
+				A004 /* SwiftUIBenchView.swift */,
+				A005 /* WebViewBenchViewController.swift */,
+				A006 /* CustomCanvasBenchViewController.swift */,
+				A007 /* DynamicFeedBenchViewController.swift */,
+				A008 /* ModalFormBenchViewController.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		D002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A010 /* PeregrineBenchApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E001 /* PeregrineBenchApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F002 /* Build configuration list for PBXNativeTarget "PeregrineBenchApp" */;
+			buildPhases = (
+				4DD01F55F8DCABD4327FCDFB /* [CP] Check Pods Manifest.lock */,
+				B002 /* Sources */,
+				B001 /* Frameworks */,
+				B003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PeregrineBenchApp;
+			productName = PeregrineBenchApp;
+			productReference = A010 /* PeregrineBenchApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		G001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = F001 /* Build configuration list for PBXProject "PeregrineBenchApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = D000;
+			productRefGroup = D002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E001 /* PeregrineBenchApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		4DD01F55F8DCABD4327FCDFB /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-PeregrineBenchApp-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C001 /* AppDelegate.swift in Sources */,
+				C002 /* BenchOracle.swift in Sources */,
+				C003 /* UIKitBenchViewController.swift in Sources */,
+				C004 /* SwiftUIBenchView.swift in Sources */,
+				C005 /* WebViewBenchViewController.swift in Sources */,
+				C006 /* CustomCanvasBenchViewController.swift in Sources */,
+				C007 /* DynamicFeedBenchViewController.swift in Sources */,
+				C008 /* ModalFormBenchViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		H001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		H002 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = D3323479BDE5AF3F58DF5DE5 /* Pods-PeregrineBenchApp.debug.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.eternalengine.PeregrineBenchApp;
+				PRODUCT_NAME = PeregrineBenchApp;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F001 /* Build configuration list for PBXProject "PeregrineBenchApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				H001 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F002 /* Build configuration list for PBXNativeTarget "PeregrineBenchApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				H002 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = G001 /* Project object */;
+}

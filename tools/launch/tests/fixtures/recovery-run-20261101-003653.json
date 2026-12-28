@@ -1,0 +1,3946 @@
+{
+  "origin_run": "run_20261101_003653",
+  "event_sha256": "839eb69306234cc90011e630cbe427574e45ebe718c3c1c2509394f2fe4f1a29",
+  "scope": "Original ordered lifecycle/request/action events with action identities anonymized. No semantic tree or fresh observation metadata was recorded; do not infer confirmed recovery from these events. This is not a reconstruction of original UI node trees.",
+  "events": [
+    {
+      "event_type": "action_start",
+      "sequence": 5,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "DRAG",
+        "action_id": "action-1"
+      },
+      "uptime": 101.00005
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 12,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "DRAG",
+        "action_id": "action-1"
+      },
+      "uptime": 103.00012
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 17,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-2"
+      },
+      "uptime": 105.00017
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 25,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-2"
+      },
+      "uptime": 105.00025
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 30,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 106.0003
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 38,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 107.00038
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 42,
+      "scene": "image",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-4"
+      },
+      "uptime": 108.00042
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 49,
+      "scene": "image",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-4"
+      },
+      "uptime": 108.00049
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 55,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-5"
+      },
+      "uptime": 110.00055
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 63,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-5"
+      },
+      "uptime": 110.00063
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 67,
+      "scene": "image",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-4"
+      },
+      "uptime": 111.00067
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 74,
+      "scene": "image",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-4"
+      },
+      "uptime": 111.00074
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 81,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 113.00081
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 89,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 113.00089
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 93,
+      "scene": "image",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-4"
+      },
+      "uptime": 114.00093
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 100,
+      "scene": "image",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-4"
+      },
+      "uptime": 115.001
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 108,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-6"
+      },
+      "uptime": 116.00108
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 116,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-6"
+      },
+      "uptime": 117.00116
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 119,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_LEFT",
+        "action_id": "action-7"
+      },
+      "uptime": 118.00119
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 126,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_LEFT",
+        "action_id": "action-7"
+      },
+      "uptime": 118.00126
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 130,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-8"
+      },
+      "uptime": 119.0013
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 137,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-8"
+      },
+      "uptime": 121.00137
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 142,
+      "reason": "cycle_recovery",
+      "recovery": "SWIPE_UP",
+      "uptime": 122.00142
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 143,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 122.00143
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 150,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 124.0015
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 151,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "BACK",
+        "action_id": "action-9"
+      },
+      "uptime": 124.00151
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 158,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "BACK",
+        "action_id": "action-9"
+      },
+      "uptime": 125.00158
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 160,
+      "reason": "cycle_recovery",
+      "recovery": "FORCE_BACK",
+      "uptime": 126.0016
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 161,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "FORCE_BACK",
+        "action_id": "action-4"
+      },
+      "uptime": 126.00161
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 168,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "FORCE_BACK",
+        "action_id": "action-4"
+      },
+      "uptime": 127.00168
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 170,
+      "reason": "cycle_recovery",
+      "recovery": "RESTART",
+      "uptime": 128.0017
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 171,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 128.00171
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 178,
+      "phase": "attempt",
+      "restart_id": "4D71A78B-CB43-425A-837B-D39CA58488AC",
+      "source": "same_signature",
+      "uptime": 128.00178
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 179,
+      "phase": "commands_returned",
+      "restart_id": "4D71A78B-CB43-425A-837B-D39CA58488AC",
+      "source": "same_signature",
+      "uptime": 131.00179
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 181,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "intentional",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 131.00181
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 186,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 132.00186
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 193,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 133.00193
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 197,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-12"
+      },
+      "uptime": 134.00197
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 204,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-12"
+      },
+      "uptime": 135.00204
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 208,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-13"
+      },
+      "uptime": 135.00208
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 215,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-13"
+      },
+      "uptime": 136.00215
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 217,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "TYPE",
+        "action_id": "action-14"
+      },
+      "uptime": 137.00217
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 228,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "TYPE",
+        "action_id": "action-14"
+      },
+      "uptime": 138.00228
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 232,
+      "scene": "overlay",
+      "app_state": "running",
+      "action": {
+        "type": "TYPE",
+        "action_id": "action-4"
+      },
+      "uptime": 138.00232
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 242,
+      "scene": "overlay",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "TYPE",
+        "action_id": "action-4"
+      },
+      "uptime": 139.00242
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 245,
+      "scene": "overlay",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-4"
+      },
+      "uptime": 140.00245
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 252,
+      "scene": "overlay",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-4"
+      },
+      "uptime": 140.00252
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 258,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-15"
+      },
+      "uptime": 142.00258
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 265,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-15"
+      },
+      "uptime": 142.00265
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 267,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "DRAG",
+        "action_id": "action-11"
+      },
+      "uptime": 143.00267
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 274,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "DRAG",
+        "action_id": "action-11"
+      },
+      "uptime": 145.00274
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 278,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 145.00278
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 285,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 146.00285
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 287,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 147.00287
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 294,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 148.00294
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 299,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "LONG_PRESS",
+        "action_id": "action-17"
+      },
+      "uptime": 149.00299
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 306,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "LONG_PRESS",
+        "action_id": "action-17"
+      },
+      "uptime": 150.00306
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 310,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-18"
+      },
+      "uptime": 151.0031
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 317,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-18"
+      },
+      "uptime": 152.00317
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 321,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 153.00321
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 328,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 153.00328
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 333,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-19"
+      },
+      "uptime": 155.00333
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 340,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-19"
+      },
+      "uptime": 155.0034
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 344,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 157.00344
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 351,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 157.00351
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 355,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "LONG_PRESS",
+        "action_id": "action-1"
+      },
+      "uptime": 158.00355
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 362,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "LONG_PRESS",
+        "action_id": "action-1"
+      },
+      "uptime": 159.00362
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 366,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 160.00366
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 373,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 161.00373
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 377,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-20"
+      },
+      "uptime": 162.00377
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 384,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-20"
+      },
+      "uptime": 162.00384
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 388,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-21"
+      },
+      "uptime": 163.00388
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 395,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-21"
+      },
+      "uptime": 164.00395
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 399,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-12"
+      },
+      "uptime": 164.00399
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 406,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-12"
+      },
+      "uptime": 165.00406
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 410,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 165.0041
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 417,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 166.00417
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 421,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-22"
+      },
+      "uptime": 167.00421
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 428,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-22"
+      },
+      "uptime": 167.00428
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 432,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-23"
+      },
+      "uptime": 168.00432
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 439,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-23"
+      },
+      "uptime": 169.00439
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 443,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-24"
+      },
+      "uptime": 170.00443
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 450,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-24"
+      },
+      "uptime": 171.0045
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 454,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 172.00454
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 461,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 172.00461
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 466,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-25"
+      },
+      "uptime": 174.00466
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 473,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-25"
+      },
+      "uptime": 174.00473
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 475,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "PINCH_OUT",
+        "action_id": "action-26"
+      },
+      "uptime": 176.00475
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 482,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "PINCH_OUT",
+        "action_id": "action-26"
+      },
+      "uptime": 178.00482
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 484,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "BACK",
+        "action_id": "action-9"
+      },
+      "uptime": 179.00484
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 491,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "BACK",
+        "action_id": "action-9"
+      },
+      "uptime": 179.00491
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 493,
+      "reason": "cycle_recovery",
+      "recovery": "SWIPE_UP",
+      "uptime": 180.00493
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 494,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 180.00494
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 501,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 181.00501
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 502,
+      "scene": "overlay",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-4"
+      },
+      "uptime": 182.00502
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 509,
+      "scene": "overlay",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-4"
+      },
+      "uptime": 183.00509
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 512,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "LONG_PRESS",
+        "action_id": "action-1"
+      },
+      "uptime": 184.00512
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 519,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "LONG_PRESS",
+        "action_id": "action-1"
+      },
+      "uptime": 185.00519
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 523,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 186.00523
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 530,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 187.0053
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 532,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_DOWN",
+        "action_id": "action-27"
+      },
+      "uptime": 187.00532
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 539,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_DOWN",
+        "action_id": "action-27"
+      },
+      "uptime": 188.00539
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 541,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE",
+        "action_id": "action-28"
+      },
+      "uptime": 189.00541
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 548,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE",
+        "action_id": "action-28"
+      },
+      "uptime": 191.00548
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 552,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-29"
+      },
+      "uptime": 191.00552
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 559,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-29"
+      },
+      "uptime": 192.00559
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 561,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 193.00561
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 568,
+      "phase": "attempt",
+      "restart_id": "1575E2FD-ECCB-4E54-97C9-FD9DA8D32E67",
+      "source": "model_cycle",
+      "uptime": 193.00568
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 569,
+      "phase": "commands_returned",
+      "restart_id": "1575E2FD-ECCB-4E54-97C9-FD9DA8D32E67",
+      "source": "model_cycle",
+      "uptime": 196.00569
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 571,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "intentional",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 196.00571
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 577,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-30"
+      },
+      "uptime": 198.00577
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 584,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-30"
+      },
+      "uptime": 200.00584
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 588,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 200.00588
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 595,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 201.00595
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 599,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-31"
+      },
+      "uptime": 202.00599
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 606,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-31"
+      },
+      "uptime": 203.00606
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 608,
+      "scene": "outside",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE",
+        "action_id": "action-28"
+      },
+      "uptime": 208.00608
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 615,
+      "scene": "outside",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE",
+        "action_id": "action-28"
+      },
+      "uptime": 210.00615
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 616,
+      "scene": "outside",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE",
+        "action_id": "action-28"
+      },
+      "uptime": 211.00616
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 623,
+      "scene": "outside",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE",
+        "action_id": "action-28"
+      },
+      "uptime": 213.00623
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 624,
+      "phase": "attempt",
+      "restart_id": "3C02A130-5C3A-4D21-8384-8CB175D5437A",
+      "source": "covering_screen",
+      "uptime": 214.00624
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 625,
+      "phase": "commands_returned",
+      "restart_id": "3C02A130-5C3A-4D21-8384-8CB175D5437A",
+      "source": "covering_screen",
+      "uptime": 217.00625
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 630,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-32"
+      },
+      "uptime": 220.0063
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 637,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-32"
+      },
+      "uptime": 222.00637
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 639,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_DOWN",
+        "action_id": "action-27"
+      },
+      "uptime": 222.00639
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 646,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_DOWN",
+        "action_id": "action-27"
+      },
+      "uptime": 223.00646
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 650,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-33"
+      },
+      "uptime": 224.0065
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 657,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-33"
+      },
+      "uptime": 225.00657
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 663,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 226.00663
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 670,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 226.0067
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 676,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 227.00676
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 683,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 227.00683
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 686,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "PINCH_IN",
+        "action_id": "action-35"
+      },
+      "uptime": 228.00686
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 693,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "PINCH_IN",
+        "action_id": "action-35"
+      },
+      "uptime": 228.00693
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 699,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 229.00699
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 706,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 229.00706
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 709,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 230.00709
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 716,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 231.00716
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 719,
+      "reason": "cycle_recovery",
+      "recovery": "SWIPE_UP",
+      "uptime": 231.00719
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 720,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 231.0072
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 727,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 232.00727
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 732,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 233.00732
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 739,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 234.00739
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 742,
+      "reason": "cycle_recovery",
+      "recovery": "FORCE_BACK",
+      "uptime": 234.00742
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 743,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "FORCE_BACK",
+        "action_id": "action-4"
+      },
+      "uptime": 234.00743
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 750,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "FORCE_BACK",
+        "action_id": "action-4"
+      },
+      "uptime": 235.0075
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 755,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 235.00755
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 762,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 236.00762
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 765,
+      "reason": "cycle_recovery",
+      "recovery": "RESTART",
+      "uptime": 236.00765
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 766,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 236.00766
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 773,
+      "phase": "attempt",
+      "restart_id": "CB317BF3-5F14-490D-A036-5F5411C02409",
+      "source": "same_signature",
+      "uptime": 236.00773
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 774,
+      "phase": "commands_returned",
+      "restart_id": "CB317BF3-5F14-490D-A036-5F5411C02409",
+      "source": "same_signature",
+      "uptime": 239.00774
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 776,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "intentional",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 239.00776
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 781,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-36"
+      },
+      "uptime": 242.00781
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 788,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-36"
+      },
+      "uptime": 244.00788
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 792,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-30"
+      },
+      "uptime": 244.00792
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 799,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-30"
+      },
+      "uptime": 246.00799
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 801,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 246.00801
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 808,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 247.00808
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 812,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 248.00812
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 819,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 248.00819
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 823,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 249.00823
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 830,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 249.0083
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 834,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-6"
+      },
+      "uptime": 250.00834
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 841,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-6"
+      },
+      "uptime": 250.00841
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 843,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "BACK",
+        "action_id": "action-9"
+      },
+      "uptime": 251.00843
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 850,
+      "scene": "ordinary",
+      "app_state": "background",
+      "result": "app_not_foreground",
+      "action": {
+        "type": "BACK",
+        "action_id": "action-9"
+      },
+      "uptime": 252.0085
+    },
+    {
+      "event_type": "app_state_changed",
+      "sequence": 852,
+      "app_state": "background_suspended",
+      "result": "left_foreground",
+      "uptime": 255.00852
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 855,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "DOUBLE_TAP",
+        "action_id": "action-1"
+      },
+      "uptime": 256.00855
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 862,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "DOUBLE_TAP",
+        "action_id": "action-1"
+      },
+      "uptime": 256.00862
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 866,
+      "scene": "outside",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE",
+        "action_id": "action-28"
+      },
+      "uptime": 262.00866
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 873,
+      "scene": "outside",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE",
+        "action_id": "action-28"
+      },
+      "uptime": 264.00873
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 874,
+      "scene": "outside",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE",
+        "action_id": "action-28"
+      },
+      "uptime": 265.00874
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 881,
+      "scene": "outside",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE",
+        "action_id": "action-28"
+      },
+      "uptime": 267.00881
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 882,
+      "phase": "attempt",
+      "restart_id": "3E4CD6F0-F32A-41A9-BC09-1290AE9061D8",
+      "source": "covering_screen",
+      "uptime": 268.00882
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 883,
+      "phase": "commands_returned",
+      "restart_id": "3E4CD6F0-F32A-41A9-BC09-1290AE9061D8",
+      "source": "covering_screen",
+      "uptime": 271.00883
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 888,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-33"
+      },
+      "uptime": 273.00888
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 895,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-33"
+      },
+      "uptime": 275.00895
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 901,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 275.00901
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 908,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 276.00908
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 915,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 276.00915
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 922,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 277.00922
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 925,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 277.00925
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 932,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 278.00932
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 938,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 279.00938
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 945,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 279.00945
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 952,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 280.00952
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 959,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 280.00959
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 965,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 281.00965
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 972,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 281.00972
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 979,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 282.00979
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 986,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 282.00986
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 992,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 283.00992
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 999,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 283.00999
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1006,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 284.01006
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1013,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 284.01013
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1019,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 285.01019
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1026,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 286.01026
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1032,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-5"
+      },
+      "uptime": 286.01032
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1039,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-5"
+      },
+      "uptime": 287.01039
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1045,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 287.01045
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1052,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 288.01052
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1058,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 288.01058
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1065,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 289.01065
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1071,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 289.01071
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1078,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 290.01078
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1081,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 290.01081
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1088,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 291.01088
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1092,
+      "reason": "cycle_recovery",
+      "recovery": "SWIPE_UP",
+      "uptime": 292.01092
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1093,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 292.01093
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1100,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 293.011
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1106,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 293.01106
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1113,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 294.01113
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1119,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-38"
+      },
+      "uptime": 295.01119
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1126,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-38"
+      },
+      "uptime": 295.01126
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1129,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 295.01129
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1136,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 296.01136
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1142,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 297.01142
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1149,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-1"
+      },
+      "uptime": 297.01149
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1157,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 298.01157
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1164,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 299.01164
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1173,
+      "reason": "cycle_recovery",
+      "recovery": "SWIPE_UP",
+      "uptime": 300.01173
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1174,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 300.01174
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1181,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 301.01181
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1185,
+      "reason": "cycle_recovery",
+      "recovery": "FORCE_BACK",
+      "uptime": 302.01185
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1186,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "FORCE_BACK",
+        "action_id": "action-4"
+      },
+      "uptime": 302.01186
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1193,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "FORCE_BACK",
+        "action_id": "action-4"
+      },
+      "uptime": 303.01193
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1195,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 303.01195
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 1202,
+      "phase": "attempt",
+      "restart_id": "91362A52-717A-4DB0-AD5A-B1CF64792C9B",
+      "source": "decision_meter",
+      "uptime": 303.01202
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 1203,
+      "phase": "commands_returned",
+      "restart_id": "91362A52-717A-4DB0-AD5A-B1CF64792C9B",
+      "source": "decision_meter",
+      "uptime": 306.01203
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1205,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "intentional",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 306.01205
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1211,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-32"
+      },
+      "uptime": 309.01211
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1218,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-32"
+      },
+      "uptime": 311.01218
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1222,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-33"
+      },
+      "uptime": 311.01222
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1229,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-33"
+      },
+      "uptime": 312.01229
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1235,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 313.01235
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1242,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 313.01242
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1248,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 314.01248
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1255,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 314.01255
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1261,
+      "reason": "cycle_recovery",
+      "recovery": "SWIPE_UP",
+      "uptime": 315.01261
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1262,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 315.01262
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1269,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 316.01269
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1275,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 317.01275
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1282,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 317.01282
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1289,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 318.01289
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1296,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 318.01296
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1302,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 319.01302
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1309,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 319.01309
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1312,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "DRAG",
+        "action_id": "action-3"
+      },
+      "uptime": 320.01312
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1319,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "DRAG",
+        "action_id": "action-3"
+      },
+      "uptime": 321.01319
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1322,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 322.01322
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1329,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 323.01329
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1334,
+      "reason": "cycle_recovery",
+      "recovery": "SWIPE_UP",
+      "uptime": 323.01334
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1335,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 323.01335
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1342,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 324.01342
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1346,
+      "reason": "cycle_recovery",
+      "recovery": "FORCE_BACK",
+      "uptime": 325.01346
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1347,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "FORCE_BACK",
+        "action_id": "action-4"
+      },
+      "uptime": 325.01347
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1354,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "FORCE_BACK",
+        "action_id": "action-4"
+      },
+      "uptime": 326.01354
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1356,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "DRAG",
+        "action_id": "action-3"
+      },
+      "uptime": 327.01356
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1363,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "DRAG",
+        "action_id": "action-3"
+      },
+      "uptime": 328.01363
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1366,
+      "reason": "cycle_recovery",
+      "recovery": "RESTART",
+      "uptime": 328.01366
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1367,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 328.01367
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 1374,
+      "phase": "attempt",
+      "restart_id": "DCC41D73-0182-4B32-B521-868DF6BBA6D9",
+      "source": "same_signature",
+      "uptime": 328.01374
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 1375,
+      "phase": "commands_returned",
+      "restart_id": "DCC41D73-0182-4B32-B521-868DF6BBA6D9",
+      "source": "same_signature",
+      "uptime": 331.01375
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1377,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "intentional",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 331.01377
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1382,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "DOUBLE_TAP",
+        "action_id": "action-32"
+      },
+      "uptime": 334.01382
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1389,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "DOUBLE_TAP",
+        "action_id": "action-32"
+      },
+      "uptime": 336.01389
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1394,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-33"
+      },
+      "uptime": 336.01394
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1401,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-33"
+      },
+      "uptime": 337.01401
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1408,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 338.01408
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1415,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 338.01415
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1418,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "PINCH_IN",
+        "action_id": "action-35"
+      },
+      "uptime": 339.01418
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1425,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "PINCH_IN",
+        "action_id": "action-35"
+      },
+      "uptime": 340.01425
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1433,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "LONG_PRESS",
+        "action_id": "action-34"
+      },
+      "uptime": 340.01433
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1440,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "LONG_PRESS",
+        "action_id": "action-34"
+      },
+      "uptime": 342.0144
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1447,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 342.01447
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1454,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 343.01454
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1460,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 343.0146
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1467,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 344.01467
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1479,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 345.01479
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1486,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 346.01486
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1492,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-5"
+      },
+      "uptime": 346.01492
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1499,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-5"
+      },
+      "uptime": 347.01499
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1505,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 347.01505
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1512,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 348.01512
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1518,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 348.01518
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1525,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 349.01525
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1534,
+      "reason": "cycle_recovery",
+      "recovery": "SWIPE_UP",
+      "uptime": 350.01534
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1535,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 350.01535
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1542,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 351.01542
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1547,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 352.01547
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1554,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 352.01554
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1560,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 353.0156
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1567,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 353.01567
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1570,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_RIGHT",
+        "action_id": "action-39"
+      },
+      "uptime": 354.0157
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1577,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_RIGHT",
+        "action_id": "action-39"
+      },
+      "uptime": 355.01577
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1583,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 355.01583
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1590,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 356.0159
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1593,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "PINCH_OUT",
+        "action_id": "action-26"
+      },
+      "uptime": 356.01593
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1600,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "PINCH_OUT",
+        "action_id": "action-26"
+      },
+      "uptime": 359.016
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1608,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 359.01608
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1615,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 360.01615
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1621,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 360.01621
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1628,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-34"
+      },
+      "uptime": 361.01628
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1634,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 361.01634
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1641,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 362.01641
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1647,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 362.01647
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1654,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 363.01654
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1660,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "DOUBLE_TAP",
+        "action_id": "action-37"
+      },
+      "uptime": 364.0166
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1667,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "DOUBLE_TAP",
+        "action_id": "action-37"
+      },
+      "uptime": 364.01667
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1673,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "DOUBLE_TAP",
+        "action_id": "action-37"
+      },
+      "uptime": 365.01673
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1680,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "DOUBLE_TAP",
+        "action_id": "action-37"
+      },
+      "uptime": 365.0168
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1686,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 366.01686
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1693,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 366.01693
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1699,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 367.01699
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1706,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 367.01706
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1712,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-5"
+      },
+      "uptime": 368.01712
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1719,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-5"
+      },
+      "uptime": 368.01719
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1728,
+      "reason": "cycle_recovery",
+      "recovery": "SWIPE_UP",
+      "uptime": 369.01728
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1729,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 369.01729
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1736,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 371.01736
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1740,
+      "reason": "cycle_recovery",
+      "recovery": "FORCE_BACK",
+      "uptime": 371.0174
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1741,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "FORCE_BACK",
+        "action_id": "action-4"
+      },
+      "uptime": 371.01741
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1748,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "FORCE_BACK",
+        "action_id": "action-4"
+      },
+      "uptime": 372.01748
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1752,
+      "reason": "cycle_recovery",
+      "recovery": "RESTART",
+      "uptime": 373.01752
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1753,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 373.01753
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 1760,
+      "phase": "attempt",
+      "restart_id": "CD51A8F5-977C-41B1-BDB9-875449281EA0",
+      "source": "same_signature",
+      "uptime": 373.0176
+    },
+    {
+      "event_type": "app_restart",
+      "sequence": 1761,
+      "phase": "commands_returned",
+      "restart_id": "CD51A8F5-977C-41B1-BDB9-875449281EA0",
+      "source": "same_signature",
+      "uptime": 376.01761
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1763,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "intentional",
+      "action": {
+        "type": "RESTART",
+        "action_id": "action-10"
+      },
+      "uptime": 376.01763
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1769,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 379.01769
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1776,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 380.01776
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1780,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 381.0178
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1787,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 381.01787
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1791,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 382.01791
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1798,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-37"
+      },
+      "uptime": 382.01798
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1803,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 383.01803
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1810,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-11"
+      },
+      "uptime": 384.0181
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1817,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-19"
+      },
+      "uptime": 385.01817
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1824,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-19"
+      },
+      "uptime": 385.01824
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1828,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-40"
+      },
+      "uptime": 386.01828
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1835,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-40"
+      },
+      "uptime": 387.01835
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1837,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "DRAG",
+        "action_id": "action-11"
+      },
+      "uptime": 387.01837
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1844,
+      "scene": "ordinary",
+      "app_state": "background_suspended",
+      "result": "app_not_foreground",
+      "action": {
+        "type": "DRAG",
+        "action_id": "action-11"
+      },
+      "uptime": 388.01844
+    },
+    {
+      "event_type": "app_state_changed",
+      "sequence": 1846,
+      "app_state": "background_suspended",
+      "result": "left_foreground",
+      "uptime": 392.01846
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1849,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 392.01849
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1856,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 393.01856
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1860,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 394.0186
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1867,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "CLICK",
+        "action_id": "action-3"
+      },
+      "uptime": 394.01867
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1869,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 394.01869
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1876,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 395.01876
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1878,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 396.01878
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1885,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-16"
+      },
+      "uptime": 397.01885
+    },
+    {
+      "event_type": "hang_detected",
+      "sequence": 1887,
+      "reason": "cycle_recovery",
+      "recovery": "SWIPE_UP",
+      "uptime": 397.01887
+    },
+    {
+      "event_type": "action_start",
+      "sequence": 1888,
+      "scene": "ordinary",
+      "app_state": "running",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 397.01888
+    },
+    {
+      "event_type": "action_end",
+      "sequence": 1895,
+      "scene": "ordinary",
+      "app_state": "running",
+      "result": "success",
+      "action": {
+        "type": "SWIPE_UP",
+        "action_id": "action-4"
+      },
+      "uptime": 398.01895
+    },
+    {
+      "event_type": "task_end",
+      "sequence": 1896,
+      "app_state": "running",
+      "result": "finished",
+      "uptime": 399.01896
+    }
+  ]
+}

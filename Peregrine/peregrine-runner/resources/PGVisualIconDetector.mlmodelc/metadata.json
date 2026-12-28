@@ -1,0 +1,129 @@
+[
+  {
+    "metadataOutputVersion" : "3.0",
+    "shortDescription" : "Peregrine V6 HGNetv2-HybridEnc-TAL-DFL (384x640 INT8 PURE-ANE, 15 classes)",
+    "outputSchema" : [
+      {
+        "dataType" : "Float32",
+        "hasShapeFlexibility" : "1",
+        "isOptional" : "0",
+        "shapeFlexibility" : "0... × 16",
+        "shapeRange" : "[[0, -1], [16, 16]]",
+        "formattedType" : "MultiArray (Float32 0 × 16)",
+        "type" : "MultiArray",
+        "shape" : "[0, 16]",
+        "name" : "confidence",
+        "shortDescription" : ""
+      },
+      {
+        "dataType" : "Float32",
+        "hasShapeFlexibility" : "1",
+        "isOptional" : "0",
+        "shapeFlexibility" : "0... × 4",
+        "shapeRange" : "[[0, -1], [4, 4]]",
+        "formattedType" : "MultiArray (Float32 0 × 4)",
+        "type" : "MultiArray",
+        "shape" : "[0, 4]",
+        "name" : "coordinates",
+        "shortDescription" : ""
+      }
+    ],
+    "storagePrecision" : "Mixed (Float16, Int8)",
+    "modelParameters" : [
+
+    ],
+    "specificationVersion" : 7,
+    "mlProgramOperationTypeHistogram" : {
+      "Transpose" : 7,
+      "Ios16.maxPool" : 1,
+      "UpsampleNearestNeighbor" : 2,
+      "Ios16.softmax" : 4,
+      "Split" : 4,
+      "Ios16.linear" : 6,
+      "Ios16.add" : 62,
+      "Concat" : 17,
+      "Ios16.sigmoid" : 3,
+      "Ios16.reduceSum" : 3,
+      "Pad" : 2,
+      "Ios16.constexprAffineDequantize" : 114,
+      "Ios16.silu" : 55,
+      "Ios16.cast" : 3,
+      "Ios16.reshape" : 12,
+      "Ios16.relu" : 30,
+      "Ios16.layerNorm" : 2,
+      "Ios16.conv" : 132,
+      "Ios16.matmul" : 2,
+      "Ios16.gelu" : 1,
+      "SliceByIndex" : 18,
+      "Ios16.sub" : 12,
+      "Ios16.mul" : 56,
+      "Ios16.clip" : 18,
+      "Stack" : 3
+    },
+    "computePrecision" : "Mixed (Float16, Float32, Int32)",
+    "isUpdatable" : "0",
+    "stateSchema" : [
+
+    ],
+    "availability" : {
+      "macOS" : "13.0",
+      "tvOS" : "16.0",
+      "visionOS" : "1.0",
+      "watchOS" : "9.0",
+      "iOS" : "16.0",
+      "macCatalyst" : "16.0"
+    },
+    "modelType" : {
+      "name" : "MLModelType_pipeline",
+      "structure" : [
+        {
+          "name" : "MLModelType_mlProgram"
+        },
+        {
+          "name" : "MLModelType_nonMaximumSuppression"
+        }
+      ]
+    },
+    "inputSchema" : [
+      {
+        "height" : "640",
+        "colorspace" : "RGB",
+        "isOptional" : "0",
+        "width" : "384",
+        "isColor" : "1",
+        "formattedType" : "Image (Color 384 × 640)",
+        "hasSizeFlexibility" : "0",
+        "type" : "Image",
+        "shortDescription" : "",
+        "name" : "image"
+      }
+    ],
+    "classLabels" : [
+      "button_text",
+      "icon_button",
+      "tab_item",
+      "list_card",
+      "text_input",
+      "toggle_switch",
+      "close_icon",
+      "skip_icon",
+      "back_icon",
+      "more_menu",
+      "play_pause",
+      "popup_modal",
+      "ad_badge",
+      "purchase_cta",
+      "destructive_icon",
+      "_pad_0"
+    ],
+    "generatedClassName" : "PGVisualIconDetector",
+    "userDefinedMetadata" : {
+      "classes" : "button_text,icon_button,tab_item,list_card,text_input,toggle_switch,close_icon,skip_icon,back_icon,more_menu,play_pause,popup_modal,ad_badge,purchase_cta,destructive_icon",
+      "preprocess" : "scale_fill",
+      "input_size" : "384x640",
+      "taxonomy" : "v2",
+      "peregrine_class_thresholds" : "{\"ad_badge\":0.28,\"back_icon\":0.3,\"button_text\":0.35,\"close_icon\":0.34,\"destructive_icon\":0.3,\"icon_button\":0.35,\"list_card\":0.35,\"more_menu\":0.35,\"play_pause\":0.32,\"popup_modal\":0.35,\"purchase_cta\":0.3,\"skip_icon\":0.24,\"tab_item\":0.35,\"text_input\":0.35,\"toggle_switch\":0.32}"
+    },
+    "method" : "predict"
+  }
+]
